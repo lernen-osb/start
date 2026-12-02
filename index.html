@@ -22,7 +22,7 @@ body{background:var(--weiss);color:var(--text);font-family:var(--font);font-size
 /* Kopf */
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
 .kicker{font-size:15px;color:var(--grau)}
-.datum{font-size:15px;color:var(--grau);font-variant-numeric:tabular-nums}
+.datum{font-size:15px;color:var(--grau);font-variant-numeric:tabular-nums;white-space:nowrap}
 h1{margin:10px 0 40px;font-size:clamp(40px,6.6vw,68px);line-height:1.05;font-weight:700;letter-spacing:-.02em}
 .lead{margin:14px 0 40px;font-size:clamp(19px,2.2vw,22px);color:var(--grau);max-width:660px}
 .lead b{color:var(--blau)}
@@ -55,6 +55,14 @@ h1{margin:10px 0 40px;font-size:clamp(40px,6.6vw,68px);line-height:1.05;font-wei
 .kette .an{animation:blink 1.6s ease-in-out infinite}
 .kette .g1{animation-delay:-.53s}.kette .g2{animation-delay:-1.07s}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.18}}
+
+/* Weihnachtsdeko: Lichterkette rund um die ganze Seite */
+.seitenkette{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50;overflow:visible}
+.seitenkette .draht{fill:none;stroke:#2F4A33;stroke-width:2;stroke-linecap:round}
+.seitenkette .fassung{fill:#2F4A33}
+.seitenkette .an{animation:blink 1.6s ease-in-out infinite}
+.seitenkette .g1{animation-delay:-.53s}.seitenkette .g2{animation-delay:-1.07s}
+html.deko .wrap{padding-left:44px;padding-right:44px}
 
 /* Fächer (aufklappbar) */
 .fach{background:var(--hell);border-radius:26px;margin-bottom:18px}
@@ -127,6 +135,7 @@ footer code{font-family:var(--code);font-size:15px;color:var(--text);background:
 
 @media (max-width:760px){
   .wrap{padding:32px 16px 56px}
+  html.deko .wrap{padding:40px 30px 60px}
   .fkopf{padding:18px;gap:14px}
   .ficon{width:54px;height:54px;border-radius:15px}
   .ficon svg{width:28px;height:28px}
@@ -157,7 +166,7 @@ footer code{font-family:var(--code);font-size:15px;color:var(--text);background:
 .qrknoepfe .zweit{background:var(--hell);color:var(--text)}
 .qrknoepfe .haupt{background:var(--blau);color:#fff}
 .qrknoepfe a:focus-visible,.qrknoepfe button:focus-visible{outline:3px solid var(--blau);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){ .card,.leer{animation:none} .fbody,.pfeil,.klassen button,.card,.qrmodal,.qrbox{transition:none!important} .kette .an{animation:none} }
+@media (prefers-reduced-motion:reduce){ .card,.leer{animation:none} .fbody,.pfeil,.klassen button,.card,.qrmodal,.qrbox{transition:none!important} .kette .an,.seitenkette .an{animation:none} }
 </style>
 </head>
 <body>
@@ -195,7 +204,7 @@ footer code{font-family:var(--code);font-size:15px;color:var(--text);background:
      { titel: "…", text: "…", datei: "dateiname.html", icon: "schloss", thema: "…" }
    - icon: eines dieser Symbole (Name in Anführungszeichen):
        schach, schloss, binaer, code, computer, chip, wlan, schild,
-       rechnen, teilen, geometrie, diagramm, buch, spiel, idee, stern, geschenk, datei
+       rechnen, teilen, raster, geometrie, diagramm, buch, spiel, idee, stern, geschenk, datei
      (ein Emoji wie "🎲" geht weiterhin auch)
    - datei: genau so geschrieben wie auf GitHub (Groß-/Kleinschreibung!)
    - icon und thema dürfen auch weggelassen werden
@@ -206,12 +215,12 @@ footer code{font-family:var(--code);font-size:15px;color:var(--text);background:
 /* ---- Hervorgehoben: große blaue Kachel ganz oben ----
    Zum Ausblenden alles zwischen [ und ] löschen, also:  var OBEN = [];
    stil: "advent" = rot mit Lichterkette, ohne QR-Knopf. Ohne stil: blau mit QR-Knopf. */
-var OBEN = [
-  { kicker: "Mathematik · Dezember",
-    titel:  "Matheadventskalender",
-    text:   "Jeden Tag ein neues Türchen.",
-    datei:  "matheadvent.html", icon: "geschenk", stil: "advent" }
-];
+var OBEN = [];
+
+/* ---- Deko rund um die Seite ----
+   "weihnachten" = blinkende Lichterkette am Bildschirmrand
+   Zum Ausschalten:  var DEKO = "";                         */
+var DEKO = "weihnachten";
 
 var FAECHER = {
 
@@ -222,7 +231,10 @@ var FAECHER = {
         datei: "sissa_schachbrett_potenzen.html", icon: "schach", thema: "Potenzen" },
       { titel: "Teilbar durch 3, 4 oder 6?",
         text:  "Zufallszahlen prüfen: Quersumme, letzte zwei Ziffern und die Regel für 6.",
-        datei: "Teilbarkeit_3_4_6.html", icon: "teilen", thema: "Teilbarkeit" }
+        datei: "Teilbarkeit_3_4_6.html", icon: "teilen", thema: "Teilbarkeit" },
+      { titel: "Sieb des Eratosthenes",
+        text:  "Schritt für Schritt alle Primzahlen bis 100 finden: Vielfache streichen, Primzahlen einkreisen.",
+        datei: "Sieb_des_Eratosthenes.html", icon: "raster", thema: "Primzahlen" }
     ],
     "Sonstiges": []
   },
@@ -381,6 +393,7 @@ var QR = (function(){
     schild:'<path d="M12 3a12 12 0 0 0 8.5 3A12 12 0 0 1 12 21 12 12 0 0 1 3.5 6 12 12 0 0 0 12 3"/>',
     rechnen:'<rect x="4" y="3" width="16" height="18" rx="2"/><rect x="8" y="7" width="8" height="3" rx="1"/><path d="M8 14v.01M12 14v.01M16 14v.01M8 17v.01M12 17v.01M16 17v.01"/>',
     teilen:'<path d="M5 12h14"/><circle cx="12" cy="6" r="1.2"/><circle cx="12" cy="18" r="1.2"/>',
+    raster:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/><path d="M10.5 13.5l3-3" stroke-width="2.2"/>',
     geometrie:'<path d="M4 20h16L4 4z"/><path d="M4 14h4v6"/>',
     diagramm:'<path d="M3 3v18h18"/><path d="M7 16v-3M11 16V9M15 16v-5M19 16V6"/>',
     buch:'<path d="M3 19a9 9 0 0 1 9 0 9 9 0 0 1 9 0M3 6a9 9 0 0 1 9 0 9 9 0 0 1 9 0M3 6v13M12 6v13M21 6v13"/>',
@@ -402,8 +415,7 @@ var QR = (function(){
   function zahl(n){ return n ? n+(n===1?" Eintrag":" Einträge") : "bald"; }
   function nr(k){ var m = k.match(/^Klasse\s+(\d+)/); return m ? m[1] : null; }
 
-  var d = new Date();
-  document.getElementById("datum").textContent = ("0"+d.getDate()).slice(-2)+"."+("0"+(d.getMonth()+1)).slice(-2)+"."+d.getFullYear();
+  document.getElementById("datum").textContent = new Date().toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"});
 
   /* Hervorgehobene Kacheln */
   var oben = document.getElementById("oben");
@@ -428,41 +440,68 @@ var QR = (function(){
     }
   });
 
-  /* Lichterkette rund um eine Kachel */
+  /* Lichterkette: zeichnet Draht und Birnen entlang eines abgerundeten Rechtecks.
+     innen=true: alle Birnen hängen nach innen (für den Bildschirmrand) */
+  var NS = "http://www.w3.org/2000/svg", FARBEN = ["#FFC400","#1FB25A","#2E8BFF","#FF4FA3","#FF7A00"];
+  function zeichneKette(svg, W, H, m, r, abstand, innen){
+    var x0 = m, y0 = m, x1 = W-m, y1 = H-m;
+    var ref = document.createElementNS(NS,"path");
+    ref.setAttribute("d","M"+(x0+r)+","+y0+"H"+(x1-r)+"A"+r+","+r+" 0 0 1 "+x1+","+(y0+r)+"V"+(y1-r)+"A"+r+","+r+" 0 0 1 "+(x1-r)+","+y1+"H"+(x0+r)+"A"+r+","+r+" 0 0 1 "+x0+","+(y1-r)+"V"+(y0+r)+"A"+r+","+r+" 0 0 1 "+(x0+r)+","+y0+"Z");
+    ref.setAttribute("fill","none");
+    svg.innerHTML = ""; svg.appendChild(ref);
+    var L = ref.getTotalLength(), n = Math.max(12, Math.round(L/abstand)), step = L/n, draht = "", birnen = "";
+    function pt(l){ l = (l%L+L)%L; return ref.getPointAtLength(l); }
+    function normale(l){ var a = pt(l-1), b = pt(l+1), dx = b.x-a.x, dy = b.y-a.y, d = Math.hypot(dx,dy)||1; return {x:dy/d, y:-dx/d}; }
+    /* Draht: leicht durchhängend zwischen den Birnen */
+    for(var k=0;k<=n*8;k++){
+      var l = k*step/8, p = pt(l), nn = normale(l), sag = 4*Math.sin(Math.PI*(k%8)/8);
+      draht += (k?"L":"M")+(p.x-nn.x*sag).toFixed(1)+","+(p.y-nn.y*sag).toFixed(1);
+    }
+    for(var i=0;i<n;i++){
+      var l2 = i*step, q = pt(l2), no = normale(l2), ang = Math.atan2(no.y,no.x)*180/Math.PI+90;
+      var dreh = innen ? 0 : (i%2===0 ? 0 : 180);   /* Kachel: abwechselnd innen/außen */
+      var f = FARBEN[i%FARBEN.length], g = "g"+(i%3);
+      birnen += '<g transform="translate('+q.x.toFixed(1)+','+q.y.toFixed(1)+') rotate('+(ang+dreh).toFixed(1)+')">'+
+        '<rect class="fassung" x="-3" y="-2" width="6" height="7" rx="1.5"/>'+
+        '<g class="an '+g+'"><circle cx="0" cy="12" r="10" fill="'+f+'" opacity=".35"/>'+
+        '<ellipse cx="0" cy="12" rx="5" ry="7.5" fill="'+f+'" stroke="rgba(0,0,0,.18)" stroke-width=".8"/>'+
+        '<ellipse cx="-1.6" cy="9.5" rx="1.4" ry="2.4" fill="#fff" opacity=".7"/></g></g>';
+    }
+    svg.innerHTML = '<path class="draht" d="'+draht+'"/>'+birnen;
+  }
+  function beobachte(el, bau){
+    var t = null;
+    function spaeter(){ if(t) return; t = requestAnimationFrame(function(){ t = null; bau(); }); }
+    bau();
+    if(window.ResizeObserver) new ResizeObserver(spaeter).observe(el); else window.addEventListener("resize",spaeter);
+  }
+
+  /* Lichterkette rund um eine Kachel (stil: "advent") */
   function lichterkette(w){
-    var NS = "http://www.w3.org/2000/svg", FARBEN = ["#FFC400","#1FB25A","#2E8BFF","#FF4FA3","#FF7A00"];
     var svg = document.createElementNS(NS,"svg"); svg.setAttribute("class","kette"); svg.setAttribute("aria-hidden","true");
     w.appendChild(svg);
     var zuletzt = "";
-    function bau(){
+    beobachte(w, function(){
       var W = w.clientWidth, H = w.clientHeight, key = W+"x"+H;
       if(!W || key===zuletzt) return; zuletzt = key;
-      var m = 10, r = 34, x0 = m, y0 = m, x1 = W-m, y1 = H-m;
-      var ref = document.createElementNS(NS,"path");
-      ref.setAttribute("d","M"+(x0+r)+","+y0+"H"+(x1-r)+"A"+r+","+r+" 0 0 1 "+x1+","+(y0+r)+"V"+(y1-r)+"A"+r+","+r+" 0 0 1 "+(x1-r)+","+y1+"H"+(x0+r)+"A"+r+","+r+" 0 0 1 "+x0+","+(y1-r)+"V"+(y0+r)+"A"+r+","+r+" 0 0 1 "+(x0+r)+","+y0+"Z");
-      svg.innerHTML = ""; svg.appendChild(ref); ref.setAttribute("fill","none");
-      var L = ref.getTotalLength(), n = Math.max(12, Math.round(L/46)), step = L/n, draht = "", birnen = "";
-      function pt(l){ l = (l%L+L)%L; return ref.getPointAtLength(l); }
-      function normale(l){ var a = pt(l-1), b = pt(l+1), dx = b.x-a.x, dy = b.y-a.y, d = Math.hypot(dx,dy)||1; return {x:dy/d, y:-dx/d}; }
-      /* Draht: leicht durchhängend zwischen den Birnen */
-      for(var k=0;k<=n*8;k++){
-        var l = k*step/8, p = pt(l), nn = normale(l), sag = 4*Math.sin(Math.PI*(k%8)/8);
-        draht += (k?"L":"M")+(p.x-nn.x*sag).toFixed(1)+","+(p.y-nn.y*sag).toFixed(1);
-      }
-      for(var i=0;i<n;i++){
-        var l2 = i*step, q = pt(l2), no = normale(l2), ang = Math.atan2(no.y,no.x)*180/Math.PI+90;
-        var aussen = (i%2===0) ? -1 : 1;  /* abwechselnd nach außen und innen */
-        var f = FARBEN[i%FARBEN.length], g = "g"+(i%3);
-        birnen += '<g transform="translate('+q.x.toFixed(1)+','+q.y.toFixed(1)+') rotate('+(ang+(aussen<0?0:180)).toFixed(1)+')">'+
-          '<rect class="fassung" x="-3" y="-2" width="6" height="7" rx="1.5"/>'+
-          '<g class="an '+g+'"><circle class="glow" cx="0" cy="12" r="10" fill="'+f+'" opacity=".35"/>'+
-          '<ellipse cx="0" cy="12" rx="5" ry="7.5" fill="'+f+'" stroke="rgba(0,0,0,.18)" stroke-width=".8"/>'+
-          '<ellipse cx="-1.6" cy="9.5" rx="1.4" ry="2.4" fill="#fff" opacity=".7"/></g></g>';
-      }
-      svg.innerHTML = '<path class="draht" d="'+draht+'"/>'+birnen;
+      zeichneKette(svg, W, H, 10, 34, 46, false);
+    });
+  }
+
+  /* Lichterkette rund um die ganze Seite */
+  if(typeof DEKO!=="undefined" && DEKO==="weihnachten"){
+    document.documentElement.classList.add("deko");
+    var sk = document.createElementNS(NS,"svg"); sk.setAttribute("class","seitenkette"); sk.setAttribute("aria-hidden","true");
+    document.body.appendChild(sk);
+    var zuletztS = "", tS = null;
+    function bauSeite(){
+      var r = sk.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height), key = W+"x"+H;
+      if(!W || key===zuletztS) return; zuletztS = key;
+      var klein = W < 600;
+      zeichneKette(sk, W, H, klein ? 4 : 6, klein ? 18 : 26, klein ? 44 : 56, true);
     }
-    bau();
-    if(window.ResizeObserver) new ResizeObserver(bau).observe(w); else window.addEventListener("resize",bau);
+    bauSeite();
+    window.addEventListener("resize", function(){ if(!tS) tS = requestAnimationFrame(function(){ tS = null; bauSeite(); }); });
   }
 
   Object.keys(FAECHER).forEach(function(fach){
