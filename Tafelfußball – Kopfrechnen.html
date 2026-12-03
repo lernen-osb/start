@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelfußball – Kopfrechnen Klasse 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#13202a; --panel:#1c2b37; --panel2:#233544; --line:#2f4556; --text:#eef3f6; --muted:#9db1bf;
+  --rot:#e63946; --rot-d:#a3161f; --gelb:#ffc83d; --gelb-d:#c79300;
+  --paper:#fbf8ef; --ink:#17212b; --ink2:#5b6b78;
+  --grass1:#2e8b45; --grass2:#287d3e; --accent:#4cc9f0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Nunito,system-ui,sans-serif}
+body{display:grid;grid-template-rows:auto 1fr auto;height:100vh;overflow:hidden;gap:10px;padding:10px 14px 12px}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:12px;font-weight:800;font-size:1rem;color:var(--text);background:var(--panel2);padding:.6em 1em;transition:transform .08s,background .15s,opacity .15s}
+button:hover{background:#2c4253}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.35;cursor:default;transform:none}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ---------- Header / Anzeigetafel ---------- */
+header{display:grid;grid-template-columns:auto 1fr auto 1fr auto;align-items:stretch;gap:12px}
+.team{display:flex;align-items:center;gap:14px;background:var(--panel);border-radius:16px;padding:8px 16px;border-bottom:5px solid}
+.team.rot{border-color:var(--rot)} .team.gelb{border-color:var(--gelb);flex-direction:row-reverse;text-align:right}
+.team .name{font-family:Fredoka,sans-serif;font-size:clamp(1.1rem,2.2vw,1.8rem);font-weight:700}
+.team .score{font-family:Fredoka,sans-serif;font-size:clamp(2rem,4.5vw,3.6rem);font-weight:700;line-height:1;min-width:1.2em;text-align:center;padding:4px 14px;border-radius:12px;color:var(--ink)}
+.team.rot .score{background:var(--rot);color:#fff} .team.gelb .score{background:var(--gelb)}
+.team .shirt{width:clamp(34px,4vw,52px)}
+.center-head{display:flex;align-items:center;justify-content:center;padding:0 6px}
+.title{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(1.6rem,3.3vw,3.1rem);letter-spacing:.5px;white-space:nowrap;line-height:1;display:flex;align-items:center;gap:.25em}
+.tball{display:inline-block;animation:tb 6s ease-in-out infinite}
+@keyframes tb{0%,80%,100%{transform:rotate(0)}90%{transform:rotate(360deg)}}
+.title span span{color:var(--gelb)}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tools.col{flex-direction:column;flex-wrap:nowrap;justify-content:center;gap:5px;min-width:clamp(130px,11vw,175px)}
+.tools.col>button{width:100%;text-align:left;white-space:nowrap}
+.tools-row{display:flex;gap:5px}
+.tools-row button{flex:1;padding:.4em .5em;white-space:nowrap}
+.tools-row button.subtle{flex:2.4}
+.tools button.subtle{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:700}
+.tools button.subtle:hover{color:var(--text);background:var(--panel)}
+.tools button{padding:.38em .75em;font-size:clamp(.8rem,.95vw,.92rem);background:var(--panel)}
+.tools button.warn{background:#7a2730}
+
+/* Karten */
+.tinfo{display:flex;flex-direction:column;gap:5px;min-width:0}
+.team.gelb .tinfo{align-items:flex-end}
+.cardline{display:flex;gap:6px;align-items:center}
+.team.gelb .cardline{flex-direction:row-reverse}
+.cbtn{width:clamp(22px,2vw,30px);height:clamp(30px,2.8vw,42px);padding:0;border-radius:4px;box-shadow:0 2px 0 #0006;border:2px solid #fff3}
+.cbtn.y{background:#ffd60a} .cbtn.y:hover{background:#ffe45c}
+.cbtn.r{background:#e5091c} .cbtn.r:hover{background:#ff3344}
+.team{flex-wrap:wrap;row-gap:8px;align-content:center;align-self:stretch}
+.tally{display:flex;flex-wrap:wrap;gap:7px;flex-basis:100%;order:10}
+.tally:empty{display:none}
+.team.gelb .tally{justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;min-height:clamp(30px,3.6vh,40px);padding:3px 12px;border-radius:6px;font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(1rem,1.35vw,1.3rem);line-height:1.1;box-shadow:0 3px 6px #0007;transform:rotate(-3deg);white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;cursor:help}
+.chip.y{background:#ffd60a;color:#1b1b1b} .chip.r{background:#e5091c;color:#fff}
+.chip.yr{background:linear-gradient(135deg,#ffd60a 50%,#e5091c 50%);color:#fff;text-shadow:0 1px 2px #000c}
+.chip.new{animation:chipIn .8s cubic-bezier(.2,1.4,.4,1)}
+@keyframes chipIn{0%{transform:translateY(40vh) scale(3) rotate(12deg);opacity:0}60%{opacity:1}100%{transform:rotate(-3deg)}}
+.tally i.y{background:#ffd60a} .tally i.r{background:#e5091c}
+.tally i.yr{background:linear-gradient(135deg,#ffd60a 50%,#e5091c 50%)}
+.card-overlay{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:49;background:#000b;pointer-events:none}
+.card-overlay.show{display:flex}
+.bigcard{display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;width:clamp(150px,19vw,260px);aspect-ratio:2/3;border-radius:14px;box-shadow:0 14px 30px #000a;animation:cardIn .55s cubic-bezier(.2,1.5,.4,1)}
+.bigcard.y{background:#ffd60a} .bigcard.r{background:#e5091c}
+.bigcard.yr{background:linear-gradient(135deg,#ffd60a 50%,#e5091c 50%)}
+@keyframes cardIn{0%{transform:translateY(60vh) rotate(-25deg)}100%{transform:translateY(0) rotate(8deg)}}
+.card-txt{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(1.6rem,3.6vw,3.2rem);margin-top:6px;text-align:center}
+.card-sub{font-size:clamp(1.1rem,2vw,1.8rem);font-weight:800;color:var(--muted);margin-top:6px;text-align:center;padding:0 20px}
+
+/* ---------- Aufgabenbereich ---------- */
+main{display:grid;grid-template-columns:minmax(150px,22vh) 1fr minmax(170px,24vh);gap:14px;min-height:0}
+.box{background:var(--panel);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;min-height:0;position:relative}
+.timer-wrap{position:relative;width:100%;max-width:22vh;aspect-ratio:1}
+.timer-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer-wrap circle{fill:none;stroke-width:9}
+.ring-bg{stroke:var(--line)}
+.ring{stroke:var(--accent);stroke-linecap:round;transition:stroke .3s}
+.ring.warn{stroke:var(--gelb)} .ring.alarm{stroke:var(--rot)}
+.timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-size:clamp(2rem,6vh,4.4rem);font-weight:700}
+.timer-num.pulse{animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.12);color:var(--rot)}}
+.box-label{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-weight:800;margin-top:8px;text-align:center}
+
+.card{background:var(--paper);color:var(--ink);border-radius:22px;display:grid;grid-template-rows:auto 1fr auto auto;padding:14px 22px 16px;min-height:0;box-shadow:0 6px 0 #0004}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{background:var(--ink);color:var(--paper);border-radius:99px;padding:4px 14px;font-weight:800;font-size:.95rem}
+.tag.written{background:#6a4c93}
+.hint{color:var(--ink2);font-weight:700;font-size:.95rem}
+.question{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Nunito,sans-serif;font-weight:900;font-size:clamp(2.4rem,min(7vw,11vh),7.5rem);line-height:1.15;min-height:0;overflow:hidden;font-variant-numeric:tabular-nums;padding:6px 0}
+.question.long{font-size:clamp(1.5rem,min(3.4vw,6vh),3.4rem);font-weight:800;line-height:1.3}
+.question .qin{display:block;max-width:100%}
+.question .sub{display:block;font-size:.42em;font-weight:800;color:var(--ink2);margin-bottom:.3em}
+.question.long .sub{font-size:.7em}
+.question sup{font-size:.55em;vertical-align:super;line-height:0}
+.question sup mark{font-size:1em}
+.question mark{background:#ffd84d;color:var(--ink);border-radius:.15em;padding:0 .12em;box-shadow:0 0 0 .06em var(--ink) inset}
+.question .welcome{font-size:.5em;font-weight:800;color:var(--ink2);line-height:1.4}
+.question .welcome b{color:var(--ink)}
+.column{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:.82em;line-height:1.1}
+.crow{display:grid;justify-items:center}
+.crow .op{justify-self:start}
+.cline{height:.09em;background:var(--ink);width:100%;margin-top:.08em;border-radius:2px}
+.solution{display:flex;align-items:center;justify-content:center;gap:14px;min-height:clamp(46px,9vh,90px);border-top:3px dashed #d7d0bd;padding-top:8px}
+.solution .lab{color:var(--ink2);font-weight:800;font-size:clamp(1rem,1.8vw,1.4rem)}
+.solution .val{font-weight:900;font-size:clamp(1.8rem,min(4.6vw,7vh),4.4rem);color:#1d7a3a;font-variant-numeric:tabular-nums}
+.solution .val sup{font-size:.55em;vertical-align:super;line-height:0}
+.solution .wait{color:#b3aa93;font-weight:800;font-size:clamp(1rem,1.8vw,1.4rem)}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.controls button{background:#e9e3d3;color:var(--ink);font-size:clamp(.95rem,1.3vw,1.15rem)}
+.controls button:hover{background:#ddd5c1}
+.controls button.primary{background:var(--ink);color:var(--paper);padding:.65em 1.5em;font-size:clamp(1.05rem,1.6vw,1.4rem)}
+.controls button.primary:hover{background:#2a3846}
+
+/* Nummer */
+.number-box .num-display{display:flex;gap:4%;align-items:center;justify-content:center;width:100%}
+.big-num{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(4rem,min(10vw,16vh),10rem);line-height:1;transition:transform .2s}
+.big-num.idle{color:var(--line)}
+.big-num.rolling{color:var(--muted)}
+.big-num.final{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
+.duel{display:flex;gap:10px;margin-top:6px;opacity:.25;transition:opacity .3s}
+.duel.on{opacity:1}
+.duel .shirt{width:clamp(38px,5.5vh,60px)}
+.pool-info{font-size:.8rem;color:var(--muted);margin-top:6px;text-align:center}
+
+/* ---------- Spielfeld ---------- */
+.pitch-zone{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:stretch;height:clamp(190px,33vh,420px)}
+.pt-btn{writing-mode:horizontal-tb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:clamp(96px,10vw,150px);font-size:clamp(1rem,1.5vw,1.3rem);border-radius:18px;line-height:1.15}
+.pt-btn .arrow{font-size:2em;line-height:1}
+.pt-btn.gelb{background:var(--gelb);color:var(--ink)} .pt-btn.gelb:hover{background:#ffd567}
+.pt-btn.rot{background:var(--rot);color:#fff} .pt-btn.rot:hover{background:#ee5561}
+.pt-btn small{font-size:.65em;font-weight:700;opacity:.8}
+.pitch{position:relative;border-radius:18px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--grass1) 0 10%,var(--grass2) 10% 20%);box-shadow:inset 0 0 0 4px #ffffff22;touch-action:none;user-select:none}
+.pitch .ln{position:absolute;border:3px solid #ffffffb0;pointer-events:none}
+.ln.outer{left:5%;right:5%;top:7%;bottom:7%}
+.ln.mid{left:50%;top:7%;bottom:7%;width:0;border-width:0 0 0 3px}
+.ln.circle{left:50%;top:50%;height:38%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)}
+.ln.spot{left:50%;top:50%;width:10px;height:10px;border-radius:50%;background:#ffffffb0;transform:translate(-50%,-50%);border:0}
+.ln.boxL{left:5%;top:27%;bottom:27%;width:9%;border-left:0}
+.ln.boxR{right:5%;top:27%;bottom:27%;width:9%;border-right:0}
+.goal{position:absolute;top:32%;bottom:32%;width:5%;border:4px solid #fff;cursor:pointer;
+  background-image:linear-gradient(45deg,#ffffff55 25%,transparent 25%,transparent 75%,#ffffff55 75%),linear-gradient(45deg,#ffffff55 25%,transparent 25%,transparent 75%,#ffffff55 75%);
+  background-size:12px 12px;background-position:0 0,6px 6px}
+.goal.left{left:0;border-left:0;border-radius:0 6px 6px 0;background-color:var(--rot)}
+.goal.right{right:0;border-right:0;border-radius:6px 0 0 6px;background-color:var(--gelb)}
+.marker{position:absolute;top:50%;transform:translate(-50%,-50%);width:clamp(44px,min(6vw,11vh),96px);cursor:pointer;filter:drop-shadow(0 3px 2px #0005);transition:transform .15s}
+.marker:hover{transform:translate(-50%,-50%) scale(1.08)}
+.marker .step{position:absolute;left:0;right:0;top:-1.5em;text-align:center;font-weight:900;font-size:clamp(.7rem,1vw,.95rem);color:#fff;text-shadow:0 1px 2px #0008}
+.kick{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(30px,4vw,60px);aspect-ratio:1;border-radius:50%;cursor:pointer}
+.ball{position:absolute;top:50%;width:clamp(40px,min(5vw,9vh),78px);aspect-ratio:1;transform:translate(-50%,-50%);cursor:grab;z-index:5;transition:left .5s cubic-bezier(.3,1.3,.5,1);filter:drop-shadow(0 6px 4px #0007);touch-action:none}
+.ball.dragging{transition:none;cursor:grabbing;filter:drop-shadow(0 14px 8px #0007)}
+.ball svg{width:100%;height:100%;animation:none}
+.ball.roll svg{animation:spin .5s ease-out}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.dir{position:absolute;bottom:2%;font-size:clamp(.7rem,1vw,.9rem);font-weight:800;color:#ffffffd0;text-shadow:0 1px 2px #0008;pointer-events:none}
+.dir.l{left:6%} .dir.r{right:6%}
+
+/* ---------- Tor-Overlay ---------- */
+.goal-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:50;background:#000a;pointer-events:none}
+.goal-overlay.show{display:flex}
+.goal-text{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(5rem,18vw,16rem);line-height:1;animation:goalPop .7s cubic-bezier(.2,1.6,.4,1);text-shadow:0 8px 0 #0006}
+.goal-team{font-family:Fredoka,sans-serif;font-size:clamp(1.6rem,4vw,3.5rem);font-weight:700;margin-top:10px}
+@keyframes goalPop{0%{transform:scale(.2) rotate(-12deg)}100%{transform:scale(1) rotate(0)}}
+.confetti{position:fixed;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards;z-index:51;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* ---------- Modals ---------- */
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.modal.show{display:flex}
+.dialog{background:var(--panel);border-radius:20px;max-width:880px;width:100%;max-height:92vh;overflow:auto;padding:22px 26px}
+.dialog h2{font-family:Fredoka,sans-serif;margin:0 0 14px;font-size:1.7rem}
+.dialog h3{margin:18px 0 8px;font-size:1.05rem;color:var(--gelb);text-transform:uppercase;letter-spacing:1px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 18px}
+.field{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:.95rem}
+.field small{color:var(--muted);font-weight:600}
+input[type=text],input[type=number],select,textarea{font-family:inherit;font-size:1rem;background:var(--bg);color:var(--text);border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+textarea{min-height:110px;resize:vertical;font-size:.95rem}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.check{display:flex;gap:10px;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--accent)}
+.check span small{display:block;color:var(--muted);font-weight:600;font-size:.8rem}
+.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.dialog-actions .save{background:var(--accent);color:var(--ink)}
+.help ol{padding-left:1.3em;line-height:1.6;margin:0}
+.help li{margin-bottom:4px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:6px}
+kbd{background:var(--bg);border:2px solid var(--line);border-bottom-width:4px;border-radius:7px;padding:1px 8px;font-family:inherit;font-weight:800;white-space:nowrap}
+.err{color:#ff8a8a;font-weight:700;min-height:1.2em;margin-top:8px}
+
+/* Aufgaben-Menü */
+.tools button.hl{background:var(--accent);color:var(--ink)}
+.tools button.hl:hover{background:#7dd9f5}
+.lvl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:800;margin-bottom:14px}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
+.seg button{background:transparent;padding:.45em 1.1em}
+.seg button.on{background:var(--accent);color:var(--ink)}
+.quick{margin-left:auto;display:flex;gap:6px}
+.quick button{font-size:.9rem;padding:.4em .8em}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.group{background:var(--bg);border:3px solid var(--line);border-radius:16px;padding:12px 14px;transition:border-color .15s}
+.group.on{border-color:var(--accent)}
+.group.part{border-color:#4cc9f077}
+.ghead{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.gicon{width:40px;height:40px;border-radius:10px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.15rem;flex:none}
+.group.on .gicon,.group.part .gicon{background:var(--accent);color:var(--ink)}
+.gname{font-family:Fredoka,sans-serif;font-weight:700;font-size:1.2rem;flex:1;min-width:0;line-height:1.15}
+.gtoggle{width:46px;height:26px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.gtoggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.group.on .gtoggle,.group.part .gtoggle{background:var(--accent)}
+.group.on .gtoggle::after{left:23px}
+.group.part .gtoggle::after{left:13px}
+.gitems{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.gitem{display:flex;gap:10px;align-items:flex-start;padding:6px 4px;border-radius:8px;cursor:pointer;font-weight:700}
+.gitem:hover{background:#ffffff08}
+.gitem input{width:19px;height:19px;accent-color:var(--accent);margin-top:2px;flex:none}
+.gitem small{display:block;color:var(--muted);font-weight:600;font-size:.8rem}
+.custom-box{margin-top:12px;display:none}
+.custom-box.show{display:block}
+.tcount{margin-right:auto;color:var(--muted);font-weight:700;align-self:center}
+.solution .val.small{font-size:clamp(1.25rem,min(2.6vw,4.4vh),2.5rem);text-align:left}
+.question sub{font-size:.55em}
+.solution sub{font-size:.55em}
+/* Karten-Dialog */
+.dialog.small{max-width:520px}
+.cd-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.cd-head h2{margin:0}
+.minicard{width:34px;height:48px;border-radius:5px;flex:none;transform:rotate(-8deg);box-shadow:0 3px 6px #0006}
+.minicard.y{background:#ffd60a} .minicard.r{background:#e5091c}
+.cd-hint{min-height:1.3em;margin-top:10px;color:var(--gelb);font-weight:700}
+#cdName{font-size:1.3rem;padding:10px 12px}
+.danger{background:#7a2730}
+.danger:hover{background:#933240}
+.cl-table{width:100%;border-collapse:collapse;font-size:1.05rem}
+.cl-table th{text-align:left;color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:1px;padding:6px 8px;border-bottom:2px solid var(--line)}
+.cl-table td{padding:8px;border-bottom:1px solid var(--line)}
+.cl-table td i{display:inline-block;width:14px;height:20px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.cl-empty{color:var(--muted);font-weight:700;padding:20px 0}
+.cl-sum{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px;font-weight:800}
+.cname{font-family:Fredoka,sans-serif;font-weight:700;line-height:1.05;word-break:break-word;color:#1b1b1b}
+.bigcard.r .cname,.bigcard.yr .cname{color:#fff;text-shadow:0 2px 4px #0008}
+.ready{font-family:Fredoka,sans-serif;font-weight:700;font-size:1.6em;color:var(--ink2)}
+.demo-bar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(980px,94vw);z-index:48;display:none;align-items:center;gap:14px;background:var(--accent);color:var(--ink);border-radius:16px;padding:12px 14px 12px 16px;box-shadow:0 10px 30px #0008;font-weight:800;font-size:clamp(1rem,1.6vw,1.4rem);line-height:1.3}
+.demo-bar.show{display:flex}
+.demo-bar.top{bottom:auto;top:14px}
+.demo-bar b{color:#0b3b4f}
+.demo-bar button.next{background:#fff;color:var(--ink)}
+.spot{position:relative;z-index:40;box-shadow:0 0 0 4px var(--accent),0 0 0 9999px rgba(5,10,15,.62) !important;border-radius:20px;transition:box-shadow .3s}
+.team.spot{border-radius:16px}
+#btnPrimary.spot{border-radius:12px;animation:pulseBtn 1s ease-in-out infinite alternate;pointer-events:none}
+@keyframes pulseBtn{to{transform:scale(1.06)}}
+.demo-tag{background:var(--ink);color:var(--accent);border-radius:8px;padding:3px 9px;font-size:.75em;letter-spacing:1px;flex:none}
+#demoText{flex:1}
+.demo-bar button{background:var(--ink);color:#fff;flex:none;font-size:.85rem}
+body.demo .controls button,body.demo .pt-btn,body.demo .tools button,body.demo .cbtn{pointer-events:none;opacity:.45}
+body.demo .ball{pointer-events:none}
+.tally i{cursor:help}
+
+@media (max-width:820px){
+  body{overflow:auto;height:auto;min-height:100vh}
+  header{grid-template-columns:1fr 1fr}
+  .center-head{grid-column:1/-1;order:-1}
+  .tools.col{min-width:0}
+  main{grid-template-columns:1fr 1fr}
+  .card{grid-column:1/-1;order:-1;min-height:46vh}
+  .pt-btn{width:80px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tools col">
+    <button id="btnNew" title="Spielstand zurücksetzen">⟲ Neues Spiel</button>
+    <button id="btnCardList" title="Liste aller vergebenen Karten">🟨 Karten</button>
+    <button id="btnUndo" title="Letzten Schritt rückgängig machen (Taste Z)">↶ Rückgängig</button>
+  </div>
+  <div class="team rot">
+    <svg class="shirt" viewBox="0 0 64 60"><path d="M20 4 L8 10 L2 24 L12 28 L14 22 L14 56 L50 56 L50 22 L52 28 L62 24 L56 10 L44 4 C42 10 37 13 32 13 C27 13 22 10 20 4Z" fill="var(--rot)" stroke="#0005" stroke-width="2"/></svg>
+    <div class="tinfo"><div class="name" id="nameRot">Rot</div><div class="cardline"><button class="cbtn y" data-team="rot" data-card="y" title="Gelbe Karte"></button><button class="cbtn r" data-team="rot" data-card="r" title="Rote Karte"></button></div></div>
+    <div class="score" id="scoreRot">0</div>
+    <div class="tally" id="tallyRot"></div>
+  </div>
+  <div class="center-head"><div class="title"><span class="tball">⚽</span><span>Tafel<span>fußball</span></span></div></div>
+  <div class="team gelb">
+    <svg class="shirt" viewBox="0 0 64 60"><path d="M20 4 L8 10 L2 24 L12 28 L14 22 L14 56 L50 56 L50 22 L52 28 L62 24 L56 10 L44 4 C42 10 37 13 32 13 C27 13 22 10 20 4Z" fill="var(--gelb)" stroke="#0005" stroke-width="2"/></svg>
+    <div class="tinfo"><div class="name" id="nameGelb">Gelb</div><div class="cardline"><button class="cbtn y" data-team="gelb" data-card="y" title="Gelbe Karte"></button><button class="cbtn r" data-team="gelb" data-card="r" title="Rote Karte"></button></div></div>
+    <div class="score" id="scoreGelb">0</div>
+    <div class="tally" id="tallyGelb"></div>
+  </div>
+  <div class="tools col">
+    <button id="btnTasks" class="hl">📚 Aufgaben wählen</button>
+    <button id="btnSettings">⚙ Einstellungen</button>
+    <div class="tools-row">
+      <button id="btnHelp" title="Ablauf &amp; Tastatur">?</button>
+      <button id="btnDemo" class="subtle" title="Kurze Vorführung des Ablaufs">🎬 Demo</button>
+      <button id="btnFull" title="Vollbild">⛶</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="box">
+    <div class="timer-wrap">
+      <svg viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="44"/><circle class="ring" id="ring" cx="50" cy="50" r="44"/></svg>
+      <div class="timer-num" id="timerNum">20</div>
+    </div>
+    <div class="box-label" id="timerLabel">Bedenkzeit</div>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <span class="tag" id="tag">Bereit</span>
+      <span class="hint" id="hint">Alle rechnen mit – jede Nummer kann drankommen!</span>
+    </div>
+    <div class="question long" id="question">
+      <div class="ready">Bereit? ⚽</div>
+    </div>
+    <div class="solution" id="solution"><span class="wait">Lösung erscheint später</span></div>
+    <div class="controls">
+      <button class="primary" id="btnPrimary">▶ Aufgabe starten</button>
+      <button id="btnPause" disabled>⏸ Pause</button>
+      <button id="btnPlus" disabled>+10 s</button>
+      <button id="btnSkip" disabled title="Andere Aufgabe ziehen">↻ Andere Aufgabe</button>
+    </div>
+  </div>
+
+  <div class="box number-box">
+    <div class="box-label" style="margin:0 0 4px">Nummer</div>
+    <div class="num-display"><div class="big-num idle" id="bigNum">?</div></div>
+    <div class="duel" id="duel">
+      <svg class="shirt" viewBox="0 0 64 60"><path d="M20 4 L8 10 L2 24 L12 28 L14 22 L14 56 L50 56 L50 22 L52 28 L62 24 L56 10 L44 4 C42 10 37 13 32 13 C27 13 22 10 20 4Z" fill="var(--rot)" stroke="#0005" stroke-width="2"/></svg>
+      <svg class="shirt" viewBox="0 0 64 60"><path d="M20 4 L8 10 L2 24 L12 28 L14 22 L14 56 L50 56 L50 22 L52 28 L62 24 L56 10 L44 4 C42 10 37 13 32 13 C27 13 22 10 20 4Z" fill="var(--gelb)" stroke="#0005" stroke-width="2"/></svg>
+    </div>
+    <div class="pool-info" id="poolInfo"></div>
+  </div>
+</main>
+
+<section class="pitch-zone">
+  <button class="pt-btn gelb" id="btnGelb"><span class="arrow">◀</span><span>Punkt<br><b id="lblGelb">Gelb</b></span><small>Taste ←</small></button>
+  <div class="pitch" id="pitch">
+    <div class="ln outer"></div><div class="ln mid"></div><div class="ln circle"></div><div class="ln spot"></div>
+    <div class="ln boxL"></div><div class="ln boxR"></div>
+    <div class="goal left" data-pos="L" title="Tor"></div>
+    <div class="goal right" data-pos="R" title="Tor"></div>
+    <div class="kick" data-pos="0" title="Anstoßpunkt"></div>
+    <div id="markers"></div>
+    <div class="dir l" id="dirL">◀ Gelb spielt nach links</div>
+    <div class="dir r" id="dirR">Rot spielt nach rechts ▶</div>
+    <div class="ball" id="ball"></div>
+  </div>
+  <button class="pt-btn rot" id="btnRot"><span class="arrow">▶</span><span>Punkt<br><b id="lblRot">Rot</b></span><small>Taste →</small></button>
+</section>
+
+<div class="card-overlay" id="cardOverlay"><div class="bigcard" id="bigCard"><span class="cname" id="cardName"></span></div><div class="card-txt" id="cardTxt"></div><div class="card-sub" id="cardSub"></div></div>
+<div class="demo-bar" id="demoBar"><span class="demo-tag">DEMO <span id="demoStep"></span></span><span id="demoText"></span><button id="demoNext" class="next">Weiter ▶</button><button id="demoStop">✕</button></div>
+<div class="goal-overlay" id="goalOverlay"><div class="goal-text">TOOOR!</div><div class="goal-team" id="goalTeam"></div></div>
+
+<!-- Einstellungen -->
+<div class="modal" id="modalSettings">
+  <div class="dialog">
+    <h2>⚙ Einstellungen</h2>
+    <h3>Mannschaften &amp; Spielfeld</h3>
+    <div class="grid2">
+      <label class="field">Name Team 1 (rot)<input type="text" id="sRot" maxlength="18"></label>
+      <label class="field">Name Team 2 (gelb)<input type="text" id="sGelb" maxlength="18"></label>
+      <label class="field">Nummern pro Team<input type="number" id="sPlayers" min="1" max="30"><small>z. B. 24 Kinder → 12 pro Team (Nummern 1–12)</small></label>
+      <label class="field">Spielerpositionen pro Hälfte<input type="number" id="sPositions" min="1" max="5"><small>Mehr Positionen = längeres Spiel (Original: 2)</small></label>
+      <label class="field">Punkt der Gegenmannschaft
+        <select id="sRule">
+          <option value="mitte">Ball springt zurück in die Mitte (wie im Original)</option>
+          <option value="schritt">Ball rollt ein Feld zurück</option>
+        </select></label>
+      <label class="field">Nach einem Tor
+        <select id="sAfterGoal">
+          <option value="weiter">Anstoß – weiterspielen</option>
+          <option value="ende">Spiel ist beendet</option>
+        </select></label>
+      <label class="field">Rote Karte
+        <select id="sRed">
+          <option value="punkt">Gegner bekommt einen Punkt (Ball rückt vor)</option>
+          <option value="keine">nur Verwarnung, keine Folge im Spiel</option>
+        </select></label>
+      <label class="field">Zweite gelbe Karte
+        <select id="sGR">
+          <option value="1">wird zur Gelb-Roten Karte</option>
+          <option value="0">bleibt eine Verwarnung</option>
+        </select></label>
+    </div>
+    <h3>Zeit &amp; Aufgaben</h3>
+    <div class="grid2">
+      <label class="field">Bedenkzeit Kopfrechnen (Sekunden)<input type="number" id="sTime" min="5" max="300"></label>
+      <label class="field">Bedenkzeit schriftliches Rechnen (Sek.)<input type="number" id="sTimeW" min="5" max="600"></label>
+      <label class="field">Ton (Ticken &amp; Pfiff)
+        <select id="sSound"><option value="1">an</option><option value="0">aus</option></select></label>
+    </div>
+    <div class="err" id="sErr"></div>
+    <div class="dialog-actions">
+      <button id="sCancel">Abbrechen</button>
+      <button class="save" id="sSave">Übernehmen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Aufgaben-Menü -->
+<div class="modal" id="modalTasks">
+  <div class="dialog">
+    <h2>📚 Aufgaben wählen</h2>
+    <div class="lvl-row"><span>Schwierigkeit:</span>
+      <div class="seg" id="lvlSeg"><button data-l="1">leicht</button><button data-l="2">mittel</button><button data-l="3">schwer</button></div>
+      <div class="quick"><button id="tAll">alle</button><button id="tNone">keine</button></div>
+    </div>
+    <div class="groups" id="groupBox"></div>
+    <div id="customBox" class="custom-box">
+      <label class="field"><small>Eigene Aufgaben: eine pro Zeile, Lösung nach dem letzten „=“, z. B. <b>17 · 4 = 68</b> oder <b>Ergebnis einer Addition? = Summe</b></small>
+      <textarea id="sCustom" placeholder="3 + 4 · 5 = 23&#10;Wie heißt das Ergebnis einer Division? = Quotient"></textarea></label>
+    </div>
+    <div class="err" id="tErr"></div>
+    <div class="dialog-actions">
+      <span class="tcount" id="tCount"></span>
+      <button id="tCancel">Abbrechen</button>
+      <button class="save" id="tSave">Übernehmen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Karte: Name eingeben -->
+<div class="modal" id="modalCard">
+  <div class="dialog small">
+    <div class="cd-head"><div class="minicard" id="cdCard"></div><h2 id="cdTitle">Gelbe Karte</h2></div>
+    <label class="field">Wer bekommt die Karte?
+      <input type="text" id="cdName" list="nameList" maxlength="30" placeholder="Name (oder Nummer)" autocomplete="off"></label>
+    <datalist id="nameList"></datalist>
+    <label class="field" style="margin-top:12px">Grund (optional)
+      <input type="text" id="cdReason" list="reasonList" maxlength="40" placeholder="z. B. Vorsagen" autocomplete="off"></label>
+    <datalist id="reasonList"><option value="Vorsagen"><option value="Reinrufen"><option value="Unruhe"><option value="Unfaires Verhalten"></datalist>
+    <div class="cd-hint" id="cdHint"></div>
+    <div class="dialog-actions">
+      <button id="cdCancel">Abbrechen</button>
+      <button class="save" id="cdOk">Karte zeigen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Kartenliste -->
+<div class="modal" id="modalCardList">
+  <div class="dialog">
+    <h2>🟨🟥 Vergebene Karten</h2>
+    <div id="clBody"></div>
+    <div class="dialog-actions">
+      <button id="clClear" class="danger">Liste leeren</button>
+      <button id="clCopy">Liste kopieren</button>
+      <button class="save" id="clClose">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hilfe -->
+<div class="modal" id="modalHelp">
+  <div class="dialog help">
+    <h2>So läuft Tafelfußball</h2>
+    <ol>
+      <li><b>Vorbereitung:</b> Klasse in Team Rot und Team Gelb teilen. Jedes Kind bekommt geheim eine Nummer (in jedem Team 1 bis n). Rot und Gelb mit derselben Nummer sind Gegenspieler.</li>
+      <li><b>Aufgabe:</b> „Aufgabe starten“ – alle Kinder rechnen still mit, der Timer läuft.</li>
+      <li><b>Nummer:</b> Nach Ablauf der Zeit (oder per Klick früher) wird zufällig eine Nummer gezogen. Die beiden Kinder mit dieser Nummer springen auf und rufen die Lösung.</li>
+      <li><b>Ball schieben:</b> Wer schneller richtig ist, bringt den Ball einen Spieler weiter Richtung gegnerisches Tor – per Punkt-Knopf, Pfeiltaste oder indem Sie den Ball mit der Maus/dem Finger ziehen (oder auf eine Position tippen).</li>
+      <li><b>Gegenpunkt:</b> Gewinnt die andere Mannschaft, springt der Ball zurück in die Mitte (einstellbar).</li>
+      <li><b>Karten:</b> Klick auf das gelbe oder rote Kärtchen neben dem Teamnamen, Namen (und optional Grund) eingeben. Bekommt dasselbe Kind im selben Spiel die zweite Gelbe, wird es Gelb-Rot. Rot/Gelb-Rot gibt standardmäßig der Gegenmannschaft einen Punkt. Unter „🟨 Karten“ steht die Liste aller vergebenen Karten.</li>
+      <li><b>Demo:</b> „🎬 Demo“ (oben rechts) spielt den Ablauf mit 3 + 4 vor – inklusive Tor und Karte. „Weiter ▶“ oder Leertaste springt zum nächsten Schritt. Danach ist alles wieder wie vorher.</li>
+      <li><b>Aufgaben wählen:</b> Über „📚 Aufgaben wählen“ stellst du Themen (Grundrechenarten, Potenzen, Teiler und Vielfache, Primzahlen …) und Schwierigkeit ein.</li>
+      <li><b>Tor:</b> Schafft ein Team so viele Punkte hintereinander, dass der Ball über alle Positionen ins gegnerische Tor rollt, fällt ein Tor.</li>
+    </ol>
+    <h3>Tastatur</h3>
+    <div class="keys">
+      <kbd>Leertaste</kbd><span>nächster Schritt (Aufgabe → Nummer → Lösung → nächste Aufgabe)</span>
+      <kbd>←</kbd><span>Punkt für Gelb</span>
+      <kbd>→</kbd><span>Punkt für Rot</span>
+      <kbd>P</kbd><span>Timer pausieren / fortsetzen</span>
+      <kbd>Z</kbd><span>Rückgängig (auch für Karten)</span>
+    </div>
+    <div class="dialog-actions"><button class="save" id="hClose">Los geht's!</button></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   Hilfsfunktionen
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const R = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const F = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');   // 12 345
+const P = (b,e) => `${F(b)}<sup>${e}</sup>`;
+const MUL='·', DIV=':', MIN='−';
+const T = (cat,q,a,extra={}) => Object.assign({cat,q,a},extra);
+
+/* =========================================================
+   Einstellungen
+   ========================================================= */
+const GROUPS = [
+  {id:'grund', name:'Grundrechenarten', icon:'➕', items:[
+    {id:'add',name:'Addition'},{id:'sub',name:'Subtraktion'},{id:'mul',name:'Multiplikation'},{id:'div',name:'Division'},
+    {id:'rules',name:'Rechenregeln',desc:'Punkt vor Strich, Klammern'},{id:'written',name:'Schriftlich rechnen',desc:'längere Bedenkzeit'}]},
+  {id:'potenz', name:'Potenzen', icon:'x²', items:[
+    {id:'pow',name:'Potenzen berechnen',desc:'Quadratzahlen, 2ⁿ, „schreibe als Potenz“'},{id:'ten',name:'Zehnerpotenzen',desc:'12 000 000 = 12 · 10⁶'}]},
+  {id:'teiler', name:'Teiler und Vielfache', icon:'÷', items:[
+    {id:'tvBasic',name:'Teiler & Vielfache',desc:'Teilermengen, Vielfache, „ist … Teiler von …?“'},
+    {id:'tvRules',name:'Teilbarkeitsregeln',desc:'durch 3, 4 und 6'},
+    {id:'tvGgt',name:'ggT und kgV',desc:'gemeinsame Teiler und Vielfache'}]},
+  {id:'prim', name:'Primzahlen', icon:'P', items:[
+    {id:'primT',name:'Primzahlen erkennen',desc:'„Ist 51 eine Primzahl?“, Primzahlen nennen'},
+    {id:'primF',name:'Primfaktorzerlegung',desc:'60 = 2 · 2 · 3 · 5'}]},
+  {id:'mehr', name:'Weitere', icon:'★', items:[
+    {id:'terms',name:'Fachbegriffe',desc:'Summand, Produkt, Quotient, Basis …'},
+    {id:'custom',name:'Eigene Aufgaben',desc:'aus dem Textfeld unten'}]}
+];
+const CATS = GROUPS.flatMap(g=>g.items);
+const DEFAULTS = {rot:'Rot', gelb:'Gelb', players:12, positions:2, rule:'mitte', afterGoal:'weiter',
+  time:20, timeW:120, level:2, sound:1, red:'punkt', gr:1,
+  cats:{add:true,sub:true,mul:true,div:true,pow:true,ten:true,terms:true,rules:true,written:true,tvBasic:true,tvRules:true,tvGgt:true,primT:true,primF:true,custom:false}, custom:''};
+let cfg = JSON.parse(JSON.stringify(DEFAULTS));
+try{ const s = localStorage.getItem('tafelfussball-v2'); if(s){ const o=JSON.parse(s); cfg=Object.assign(cfg,o); cfg.cats=Object.assign({},DEFAULTS.cats,o.cats||{}); } }catch(e){}
+function saveCfg(){ try{ localStorage.setItem('tafelfussball-v2', JSON.stringify(cfg)); }catch(e){} }
+
+/* =========================================================
+   Aufgaben-Generatoren
+   ========================================================= */
+function columnHTML(nums, op){
+  const s = nums.map(String), w = Math.max(...s.map(x=>x.length));
+  let rows='';
+  s.forEach((str,i)=>{
+    let cells = `<span class="op">${i>0?op:''}</span>`;
+    for(let k=0;k<w-str.length;k++) cells+='<span></span>';
+    for(const ch of str) cells+=`<span>${ch}</span>`;
+    rows += `<div class="crow" style="grid-template-columns:repeat(${w+1},0.68em)">${cells}</div>`;
+  });
+  return `<div class="column">${rows}<div class="cline"></div></div>`;
+}
+
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const isPrime=n=>{ if(n<2) return false; for(let d=2;d*d<=n;d++) if(n%d===0) return false; return true; };
+const divisors=n=>{ const r=[]; for(let d=1;d<=n;d++) if(n%d===0) r.push(d); return r; };
+const factors=n=>{ const f=[]; let d=2; while(n>1){ while(n%d===0){f.push(d);n/=d;} d++; } return f; };
+const powForm=f=>{ const c={}; f.forEach(x=>c[x]=(c[x]||0)+1); return Object.keys(c).map(Number).sort((a,b)=>a-b).map(b=>c[b]>1?P(b,c[b]):String(b)).join(' '+'·'+' '); };
+const qs=n=>String(n).split('').reduce((s,d)=>s+ +d,0);
+const LONG={long:true};
+
+const GEN = {
+  tvBasic(l){
+    const C='Teiler und Vielfache';
+    const pool = l===1?[6,8,10,12,14,15,16,18,20,21,24,27,28,30] : l===2?[24,28,30,32,36,40,42,45,48,50,54,56,60] : [60,64,72,75,80,84,90,96,100];
+    const opts=[
+      ()=>{const n=pick(pool);return T(C,`Nenne alle <b>Teiler</b> von ${n}.`,`T<sub>${n}</sub> = {${divisors(n).join(', ')}}`,LONG);},
+      ()=>{const d=l===1?R(2,9):l===2?R(3,12):R(6,19), yes=Math.random()<.5, k=R(l===1?2:5,l===1?10:l===2?15:20);
+           const n = yes ? d*k : d*k+R(1,d-1);
+           return T(C,`Ist ${d} ein <b>Teiler</b> von ${F(n)}?`, yes?`Ja, ${F(n)} = ${d} · ${k}`:`Nein, ${F(n)} : ${d} = ${Math.floor(n/d)} Rest ${n%d}`,LONG);},
+      ()=>{const b=l===1?R(2,10):l===2?R(11,15):R(12,25), c=l===3?6:5;
+           return T(C,`Nenne die ersten ${c} <b>Vielfachen</b> von ${b}.`,Array.from({length:c},(_,i)=>F(b*(i+1))).join(', '),LONG);},
+      ()=>{const d=l===1?R(3,9):R(6,15), yes=Math.random()<.5, k=R(4,l===1?10:15);
+           const n = yes ? d*k : d*k+R(1,d-1);
+           return T(C,`Ist ${F(n)} ein <b>Vielfaches</b> von ${d}?`, yes?`Ja, ${d} · ${k} = ${F(n)}`:`Nein, ${F(n)} : ${d} = ${Math.floor(n/d)} Rest ${n%d}`,LONG);}
+    ];
+    if(l>=2) opts.push(
+      ()=>{const n=pick(pool);return T(C,`Wie viele <b>Teiler</b> hat ${n}?`,`${divisors(n).length} &nbsp;<small style="font-size:.55em">(${divisors(n).join(', ')})</small>`,LONG);},
+      ()=>{const b=R(6,12), a=R(3,8)*10, e=a+(l===2?30:40), list=[]; for(let x=a+1;x<e;x++) if(x%b===0) list.push(x);
+           return T(C,`Nenne alle <b>Vielfachen</b> von ${b}<br>zwischen ${a} und ${e}.`,list.join(', ')||'keine',LONG);}
+    );
+    return pick(opts)();
+  },
+  tvRules(l){
+    const C='Teilbarkeitsregeln';
+    const ds = [3,4,6];
+    if(l>=2 && Math.random()<.25){
+      let n; do{ n=R(l===2?100:1000,l===2?999:9999); }while(!(n%3===0||n%4===0));
+      const list=[3,4,6].filter(d=>n%d===0);
+      return T(C,`Durch welche der Zahlen 3, 4 und 6<br>ist ${F(n)} teilbar?`,list.join(', ')||'durch keine',LONG);
+    }
+    const d=pick(ds), yes=Math.random()<.5;
+    const lo=l===1?100:l===2?1000:1000, hi=l===1?999:l===2?9999:99999;
+    let n=R(lo,hi);
+    if(yes){ n-=n%d; if(n<lo) n+=d; } else { if(n%d===0) n+= (d===10?R(1,9):1); if(n%d===0) n+=1; }
+    const ok = n%d===0, last=n%10, two=n%100;
+    const why={
+      2: ok?`letzte Ziffer ${last} ist gerade`:`letzte Ziffer ${last} ist ungerade`,
+      5: ok?`letzte Ziffer ist ${last}`:`letzte Ziffer ist weder 0 noch 5`,
+      10: ok?'letzte Ziffer ist 0':'letzte Ziffer ist keine 0',
+      3: `Quersumme ${qs(n)}`+(ok?' ist durch 3 teilbar':' ist nicht durch 3 teilbar'),
+      9: `Quersumme ${qs(n)}`+(ok?' ist durch 9 teilbar':' ist nicht durch 9 teilbar'),
+      4: `die letzten zwei Ziffern ${String(two).padStart(2,'0')}`+(ok?' sind durch 4 teilbar':' sind nicht durch 4 teilbar'),
+      6: ok?'durch 2 und durch 3 teilbar':(n%2!==0?'nicht durch 2 teilbar':'Quersumme '+qs(n)+' nicht durch 3 teilbar')
+    }[d];
+    return T(C,`Ist ${F(n)} durch ${d} <b>teilbar</b>?`,`${ok?'Ja':'Nein'} – ${why}`,LONG);
+  },
+  tvGgt(l){
+    const C='ggT und kgV';
+    const max=l===1?24:l===2?48:120;
+    let a,b; do{ const g=R(2,l===1?6:12); a=g*R(1,6); b=g*R(1,6); }while(a===b||a>max||b>max||a<4||b<4);
+    const g=gcd(a,b), k=a*b/g;
+    const opts=[
+      ()=>T(C,`Bestimme den <b>größten gemeinsamen Teiler</b><br>von ${a} und ${b}.`,`ggT(${a}, ${b}) = ${g}`,LONG),
+      ()=>T(C,`Bestimme das <b>kleinste gemeinsame Vielfache</b><br>von ${a} und ${b}.`,`kgV(${a}, ${b}) = ${k}`,LONG),
+      ()=>T(C,`Nenne alle <b>gemeinsamen Teiler</b><br>von ${a} und ${b}.`,divisors(g).join(', '),LONG)
+    ];
+    return pick(opts)();
+  },
+  primT(l){
+    const C='Primzahlen', max=l===1?50:l===2?100:200;
+    const x=Math.random();
+    if(x<.08){ return pick([
+      ()=>T(C,'Ist 1 eine <b>Primzahl</b>?','Nein – 1 hat nur einen Teiler',LONG),
+      ()=>T(C,'Welche ist die einzige <b>gerade</b> Primzahl?','2',LONG),
+      ()=>T(C,'Wann heißt eine Zahl <b>Primzahl</b>?','genau zwei Teiler: 1 und sich selbst',LONG)])(); }
+    if(x<.5){
+      let n; const wantPrime=Math.random()<.5;
+      do{ n=R(l===1?10:20,max); }while(isPrime(n)!==wantPrime || (!wantPrime && l>=2 && (n%2===0||n%5===0)));
+      const f=factors(n);
+      return T(C,`Ist ${n} eine <b>Primzahl</b>?`, wantPrime?`Ja – nur die Teiler 1 und ${n}`:`Nein, ${n} = ${f[0]} · ${n/f[0]}`,LONG);
+    }
+    if(x<.75){
+      const w=l===1?10:20, a=R(1,Math.floor((max-w)/10))*10, list=[]; for(let i=a+1;i<a+w;i++) if(isPrime(i)) list.push(i);
+      return T(C,`Nenne alle <b>Primzahlen</b><br>zwischen ${a} und ${a+w}.`,list.join(', ')||'keine',LONG);
+    }
+    if(x<.9){
+      const n=R(l===1?5:20,max-15); let m=n+1; while(!isPrime(m)) m++;
+      return T(C,`Welche ist die nächste <b>Primzahl</b> nach ${n}?`,String(m),LONG);
+    }
+    const e=pick(l===1?[10,20]:l===2?[20,30,50]:[30,50,100]); let c=0; for(let i=2;i<=e;i++) if(isPrime(i)) c++;
+    return T(C,`Wie viele <b>Primzahlen</b> gibt es<br>zwischen 1 und ${e}?`,String(c),LONG);
+  },
+  primF(l){
+    const C='Primfaktorzerlegung', max=l===1?60:l===2?150:500;
+    const ps=l===3?[2,3,5,7,11,13]:[2,3,5,7];
+    let n,f;
+    do{ const cnt=R(l===1?2:3,l===1?3:l===2?4:5); f=Array.from({length:cnt},()=>pick(ps)).sort((a,b)=>a-b); n=f.reduce((a,b)=>a*b,1); }
+    while(n>max||n<(l===1?6:20)||new Set(f).size===1&&f.length>3);
+    const plain=f.join(' · '), pf=powForm(f), both = pf!==plain && l>=2 ? `${plain} = ${pf}` : plain;
+    if(Math.random()<.3) return T(C,`Welche Zahl hat die <b>Primfaktorzerlegung</b><br>${l>=2?pf:plain}?`,F(n),LONG);
+    return T(C,`<div class="sub">Zerlege in Primfaktoren:</div>${F(n)}`,both);
+  },
+
+  add(l){ let a,b;
+    if(l===1){a=R(21,89);b=R(12,79);}
+    else if(l===2){ if(Math.random()<.5){a=R(120,890);b=R(12,89);} else {a=R(12,89)*10;b=R(12,89)*10;} }
+    else { if(Math.random()<.5){a=R(120,980);b=R(120,980);} else {a=R(12,89)*100;b=R(12,89)*100;} }
+    return T('Addition',`${F(a)} + ${F(b)}`,F(a+b));
+  },
+  sub(l){ let a,b;
+    if(l===1){a=R(40,99);b=R(12,a-10);}
+    else if(l===2){ if(Math.random()<.5){a=R(120,999);b=R(12,89);} else {a=pick([100,200,500,1000]);b=R(11,99);} }
+    else { if(Math.random()<.5){a=R(300,999);b=R(101,a-50);} else {a=pick([1000,2000,5000]);b=R(101,899);} }
+    return T('Subtraktion',`${F(a)} ${MIN} ${F(b)}`,F(a-b));
+  },
+  mul(l){ let a,b; const x=Math.random();
+    if(l===1){a=R(3,9);b=R(3,9); if(x<.4)b*=10;}
+    else if(l===2){ if(x<.4){a=R(11,19);b=R(3,9);} else if(x<.7){a=R(2,9)*10;b=R(2,9)*10;} else {a=R(3,9);b=R(2,9)*100;} }
+    else { if(x<.4){a=R(11,19);b=R(11,19);} else if(x<.65){a=25;b=R(2,12)*4;} else {a=R(12,25);b=R(4,9)*10;} }
+    if(Math.random()<.5)[a,b]=[b,a];
+    return T('Multiplikation',`${F(a)} ${MUL} ${F(b)}`,F(a*b));
+  },
+  div(l){ let d,q; const x=Math.random();
+    if(l===1){d=R(2,9);q=R(2,10);}
+    else if(l===2){ if(x<.5){d=R(3,9);q=R(11,25);} else {d=R(2,9)*10;q=R(2,9);} }
+    else { if(x<.5){d=R(11,19);q=R(3,12);} else {d=R(3,9);q=R(26,99);} }
+    return T('Division',`${F(d*q)} ${DIV} ${F(d)}`,F(q));
+  },
+  pow(l){
+    const C='Potenzen';
+    const sq=(lo,hi)=>{const n=R(lo,hi);return T(C,P(n,2),F(n*n));};
+    const pw=(b,e)=>T(C,P(b,e),F(b**e));
+    const asP=(b,e)=>T(C,`<div class="sub">Schreibe als Potenz:</div>${Array(e).fill(b).join(' '+MUL+' ')}`,P(b,e));
+    const opts = l===1 ? [
+      ()=>sq(2,10), ()=>sq(2,10), ()=>pw(10,R(2,4)), ()=>pw(2,R(2,5)), ()=>asP(R(2,5),R(3,4))
+    ] : l===2 ? [
+      ()=>sq(11,15), ()=>sq(2,12), ()=>pw(2,R(5,8)), ()=>pw(R(2,5),3),
+      ()=>{const e=R(3,6);return T(C,`<div class="sub">Schreibe als Zehnerpotenz:</div>${F(10**e)}`,P(10,e));},
+      ()=>asP(R(2,9),R(3,5))
+    ] : [
+      ()=>sq(13,20), ()=>pw(2,R(8,10)), ()=>pw(3,R(3,5)), ()=>pw(R(4,5),R(3,4)),
+      ()=>{const e=R(5,10);return T(C,`<div class="sub">Welche Potenz von 2 ergibt</div>${F(2**e)} ?`,P(2,e));},
+      ()=>{const a=R(2,9),b=R(2,9);return T(C,`${P(a,2)} + ${P(b,2)}`,F(a*a+b*b));}
+    ];
+    return pick(opts)();
+  },
+  ten(l){
+    const C='Zehnerpotenzen';
+    // Vorzahl ohne Endnull, damit die Lösung eindeutig ist (z. B. 12 · 10⁶, nicht 120 · 10⁵)
+    const noZero=(lo,hi)=>{let a; do{a=R(lo,hi);}while(a%10===0); return a;};
+    let a,n;
+    if(l===1){ a=R(2,9); n=R(2,4); }
+    else if(l===2){ a=Math.random()<.4?R(2,9):noZero(11,99); n=R(3,6); }
+    else { a=Math.random()<.5?noZero(11,99):noZero(101,999); n=R(4,9); }
+    const big=F(a*10**n), pot=`${a} ${MUL} ${P(10,n)}`;
+    if(Math.random()<.5)
+      return T(C,`<div class="sub">Schreibe mit Zehnerpotenz:</div>${big}`,pot);
+    return T(C,`<div class="sub">Schreibe als Zahl:</div>${pot}`,big);
+  },
+  terms(l){
+    const C='Fachbegriffe';
+    if(Math.random()<.45) return nameTask(l);
+    const L = q => ({long:true});
+    let opts;
+    if(l===1) opts=[
+      ()=>{const a=R(12,60),b=R(12,60);return T(C,`Bilde die <b>Summe</b> aus ${a} und ${b}.`,F(a+b),L());},
+      ()=>{const a=R(50,99),b=R(11,a-5);return T(C,`Bilde die <b>Differenz</b> von ${a} und ${b}.`,F(a-b),L());},
+      ()=>{const a=R(3,10),b=R(3,10);return T(C,`Berechne das <b>Produkt</b> aus ${a} und ${b}.`,F(a*b),L());},
+      ()=>{const d=R(2,9),q=R(2,10);return T(C,`Berechne den <b>Quotienten</b> aus ${d*q} und ${d}.`,F(q),L());}
+    ];
+    else if(l===2) opts=[
+      ()=>{const a=R(15,70),b=R(15,70);return T(C,`Der erste <b>Summand</b> ist ${a}, die <b>Summe</b> ist ${a+b}.<br>Wie heißt der zweite Summand?`,F(b),L());},
+      ()=>{const a=R(60,150),d=R(11,a-10);return T(C,`Der <b>Minuend</b> ist ${a}, die <b>Differenz</b> ist ${d}.<br>Wie groß ist der Subtrahend?`,F(a-d),L());},
+      ()=>{const a=R(3,12),b=R(3,12);return T(C,`Ein <b>Faktor</b> ist ${a}, das <b>Produkt</b> ist ${a*b}.<br>Wie heißt der andere Faktor?`,F(b),L());},
+      ()=>{const d=R(3,9),q=R(4,15);return T(C,`Der <b>Divisor</b> ist ${d}, der <b>Quotient</b> ist ${q}.<br>Wie heißt der Dividend?`,F(d*q),L());},
+      ()=>{const a=R(100,300),b=R(15,95);return T(C,`<b>Subtrahiere</b> ${b} von ${a}.`,F(a-b),L());},
+      ()=>{const a=R(6,15),b=R(3,9);return T(C,`Bilde das <b>Produkt</b> aus ${a} und ${b} und <b>addiere</b> 10.`,F(a*b+10),L());}
+    ];
+    else opts=[
+      ()=>{const a=R(2,12),b=R(2,20-a),c=R(2,9);return T(C,`Multipliziere die <b>Summe</b> aus ${a} und ${b} mit ${c}.`,F((a+b)*c),L());},
+      ()=>{const c=R(2,9),k=R(2,5),b=R(2,9);return T(C,`Dividiere das <b>Produkt</b> aus ${c*k} und ${b} durch ${c}.`,F(k*b),L());},
+      ()=>{const a=R(3,9),b=R(3,9),c=R(20,60),d=R(5,c-5);return T(C,`Addiere zum <b>Produkt</b> aus ${a} und ${b} die <b>Differenz</b> von ${c} und ${d}.`,F(a*b+c-d),L());},
+      ()=>{const n=R(4,12),m=R(5,n*n-5);return T(C,`Subtrahiere ${m} vom <b>Quadrat</b> der Zahl ${n}.`,F(n*n-m),L());},
+      ()=>{const d=R(3,9),q=R(3,12),s=R(5,40);return T(C,`Addiere ${s} zum <b>Quotienten</b> aus ${d*q} und ${d}.`,F(q+s),L());},
+      ()=>{const b=R(2,5),e=R(2,4);return T(C,`Die <b>Basis</b> ist ${b}, der <b>Exponent</b> ist ${e}.<br>Berechne den Wert der Potenz.`,F(b**e),L());}
+    ];
+    return pick(opts)();
+  },
+  rules(l){
+    const C='Rechenregeln';
+    let opts;
+    if(l===1) opts=[
+      ()=>{const a=R(2,20),b=R(2,9),c=R(2,9);return T(C,`${a} + ${b} ${MUL} ${c}`,F(a+b*c));},
+      ()=>{const a=R(2,9),b=R(2,9),c=R(1,a*b-1);return T(C,`${a} ${MUL} ${b} ${MIN} ${c}`,F(a*b-c));},
+      ()=>{const a=R(2,9),b=R(2,9),c=R(2,6);return T(C,`(${a} + ${b}) ${MUL} ${c}`,F((a+b)*c));},
+      ()=>{const b=R(2,6),c=R(2,6),a=R(b*c+1,b*c+40);return T(C,`${a} ${MIN} ${b} ${MUL} ${c}`,F(a-b*c));}
+    ];
+    else if(l===2) opts=[
+      ()=>{const a=R(2,9),b=R(2,9),c=R(2,9),d=R(2,9);return T(C,`${a} ${MUL} ${b} + ${c} ${MUL} ${d}`,F(a*b+c*d));},
+      ()=>{const c=R(2,9),q=R(2,9),a=R(q+1,q+50);return T(C,`${a} ${MIN} ${c*q} ${DIV} ${c}`,F(a-q));},
+      ()=>{const c=R(2,9),q=R(2,12),b=R(2,30);return T(C,`(${b+c*q} ${MIN} ${b}) ${DIV} ${c}`,F(q));},
+      ()=>{const b=R(10,20),c=R(1,b-2),d=R(2,6),a=R(2,30);return T(C,`${a} + (${b} ${MIN} ${c}) ${MUL} ${d}`,F(a+(b-c)*d));}
+    ];
+    else opts=[
+      ()=>{const a=R(2,9),b=R(2,9),c=R(2,9);return T(C,`${P(a,2)} + ${b} ${MUL} ${c}`,F(a*a+b*c));},
+      ()=>{const a=R(2,9),b=R(2,9),c=R(2,9),e=R(2,9),q=R(1,5);return T(C,`${a} ${MUL} (${b} + ${c}) ${MIN} ${e*q} ${DIV} ${e}`,F(a*(b+c)-q));},
+      ()=>{const a=R(1,6),b=R(1,6),c=R(1,(a+b)**2-1);return T(C,`(${a} + ${b})<sup>2</sup> ${MIN} ${c}`,F((a+b)**2-c));},
+      ()=>{const b=R(2,9),q=R(2,9),c=R(2,6),d=R(5,15),e=R(1,d-1);return T(C,`${b*q} ${DIV} ${b} + ${c} ${MUL} (${d} ${MIN} ${e})`,F(q+c*(d-e)));}
+    ];
+    return pick(opts)();
+  },
+  written(l){
+    const C='Schriftlich rechnen', W={written:true};
+    const kind = pick(['add','sub','mul','div']);
+    if(kind==='add'){
+      let nums = l===1 ? [R(100,999),R(100,999)] : l===2 ? [R(1000,9999),R(1000,9999)]
+               : (Math.random()<.5 ? [R(1000,9999),R(1000,9999),R(1000,9999)] : [R(10000,99999),R(1000,9999)]);
+      return T(C,columnHTML(nums,'+'),F(nums.reduce((s,x)=>s+x,0)),W);
+    }
+    if(kind==='sub'){
+      let a,b;
+      if(l===1){a=R(400,999);b=R(100,a-50);}
+      else if(l===2){a=R(3000,9999);b=R(1000,a-500);}
+      else {a=pick([R(2,9)*1000+R(0,9), R(2,9)*1000+R(1,9)*10, 10000, R(2,9)*10000+R(1,9)*100]); b=R(1011,a-300);}
+      return T(C,columnHTML([a,b],MIN),F(a-b),W);
+    }
+    if(kind==='mul'){
+      let a,b;
+      if(l===1){a=R(112,489);b=R(3,9);}
+      else if(l===2){a=R(112,489);b=R(12,39);}
+      else { if(Math.random()<.5){a=R(1023,4789);b=R(12,49);} else {a=R(123,489);b=R(123,349);} }
+      return T(C,`${a} ${MUL} ${b}`,F(a*b),W);
+    }
+    let d,q;
+    if(l===1){d=R(3,9);q=R(21,99);}
+    else if(l===2){d=R(3,9);q=R(112,999);}
+    else {d=R(11,25);q=R(21,199);}
+    return T(C,`${d*q} ${DIV} ${d}`,F(q),W);
+  },
+  custom(){
+    const list = parseCustom(cfg.custom);
+    if(!list.length) return null;
+    const it = pick(list);
+    return T('Eigene Aufgabe', it.q, it.a, {long: it.q.length>14});
+  }
+};
+
+function nameTask(l){
+  const C='Fachbegriffe';
+  if(Math.random()<.3){
+    const pairs=[['einer Addition','Summe'],['einer Subtraktion','Differenz'],['einer Multiplikation','Produkt'],['einer Division','Quotient']];
+    if(l>=2) pairs.push(['beim Potenzieren','Potenz(wert)']);
+    const [op,res]=pick(pairs);
+    if(Math.random()<.5) return T(C,`Wie heißt das Ergebnis ${op}?`,res,{long:true});
+    const names={Summe:'Addition',Differenz:'Subtraktion',Produkt:'Multiplikation',Quotient:'Division','Potenz(wert)':'Potenzieren'};
+    return T(C,`Bei welcher Rechenart heißt das Ergebnis <b>${res.replace('(wert)','')}</b>?`,names[res],{long:true});
+  }
+  const kinds=['add','sub','mul','div']; if(l>=2) kinds.push('pow','pow');
+  const k=pick(kinds), idx=R(0,2);
+  const m=(i,x)=> i===idx ? `<mark>${x}</mark>` : x;
+  let html,names;
+  if(k==='add'){const a=R(12,80),b=R(12,80);html=`${m(0,a)} + ${m(1,b)} = ${m(2,a+b)}`;names=['Summand','Summand','Summe'];}
+  else if(k==='sub'){const a=R(40,99),b=R(11,a-5);html=`${m(0,a)} ${MIN} ${m(1,b)} = ${m(2,a-b)}`;names=['Minuend','Subtrahend','Differenz'];}
+  else if(k==='mul'){const a=R(3,12),b=R(3,12);html=`${m(0,a)} ${MUL} ${m(1,b)} = ${m(2,a*b)}`;names=['Faktor','Faktor','Produkt'];}
+  else if(k==='div'){const d=R(2,9),q=R(2,12);html=`${m(0,d*q)} ${DIV} ${m(1,d)} = ${m(2,q)}`;names=['Dividend','Divisor','Quotient'];}
+  else {const b=R(2,5),e=R(2,4);html=`${m(0,b)}<sup>${m(1,e)}</sup> = ${m(2,b**e)}`;names=['Basis','Exponent','Potenz(wert)'];}
+  return T(C,`<div class="sub">Wie heißt die markierte Zahl?</div>${html}`,names[idx]);
+}
+
+function parseCustom(txt){
+  return (txt||'').split('\n').map(s=>s.trim()).filter(Boolean).map(line=>{
+    const i=line.lastIndexOf('=');
+    if(i<1) return null;
+    const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+    return {q:esc(line.slice(0,i).trim()), a:esc(line.slice(i+1).trim())};
+  }).filter(x=>x && x.q && x.a);
+}
+
+const recent=[];
+function nextTask(){
+  const ids = CATS.map(c=>c.id).filter(id=>cfg.cats[id] && (id!=='custom' || parseCustom(cfg.custom).length));
+  if(!ids.length) return T('Hinweis','Bitte in den Einstellungen<br>mindestens eine Aufgabenart wählen.','–',{long:true});
+  let t;
+  for(let i=0;i<25;i++){
+    t = GEN[pick(ids)](cfg.level);
+    if(t && !recent.includes(t.q)) break;
+  }
+  recent.push(t.q); if(recent.length>40) recent.shift();
+  return t;
+}
+
+/* =========================================================
+   Spielzustand
+   ========================================================= */
+const S = {game:Date.now(), cards:{rot:{y:0,r:0,list:[]},gelb:{y:0,r:0,list:[]}}, cardTO:null, pos:0, score:{rot:0,gelb:0}, hist:[], phase:'idle', task:null,
+  timer:{end:0, remain:60, total:60, running:false, lastSec:null}, pool:[], number:null, goalTO:null, over:false};
+
+function refillPool(){ S.pool = Array.from({length:cfg.players},(_,i)=>i+1); }
+refillPool();
+
+/* ---------- Audio ---------- */
+let actx=null;
+function audio(){ if(!cfg.sound) return null; try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(e){ actx=null; } return actx; }
+function tone(freq,dur,type='sine',vol=.15,delay=0){
+  const a=audio(); if(!a) return;
+  const o=a.createOscillator(), g=a.createGain(), t=a.currentTime+delay;
+  o.type=type; o.frequency.value=freq; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.02);
+}
+const tick = () => tone(880,.08,'square',.06);
+const whistle = () => { tone(2100,.18,'triangle',.18); tone(2300,.5,'triangle',.18,.22); };
+const cheer = () => { [523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.15,i*.12)); };
+
+/* ---------- Spielfeld ---------- */
+const pitch=$('pitch'), ball=$('ball');
+const xOf = i => 50 + i*(47.5/(cfg.positions+1));
+const shirtSVG = (color,label='') => `<svg viewBox="0 0 64 60"><path d="M20 4 L8 10 L2 24 L12 28 L14 22 L14 56 L50 56 L50 22 L52 28 L62 24 L56 10 L44 4 C42 10 37 13 32 13 C27 13 22 10 20 4Z" fill="${color}" stroke="#0006" stroke-width="2"/>${label?`<text x="32" y="44" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="22" fill="${color==='var(--gelb)'?'#17212b':'#fff'}">${label}</text>`:''}</svg>`;
+
+function buildBall(){
+  let s='<svg viewBox="-50 -50 100 100"><defs><clipPath id="bc"><circle r="45"/></clipPath><radialGradient id="bg" cx="-.3" cy="-.35" r="1.1"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#eee"/><stop offset="1" stop-color="#b9b9b9"/></radialGradient></defs>';
+  s+='<circle r="45" fill="url(#bg)" stroke="#222" stroke-width="3"/><g clip-path="url(#bc)" fill="#1d1d1d" stroke="#1d1d1d" stroke-width="2.5">';
+  const pent=(cx,cy,r,rot)=>Array.from({length:5},(_,k)=>{const a=(rot+k*72-90)*Math.PI/180;return `${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`;}).join(' ');
+  s+=`<polygon points="${pent(0,0,15,0)}"/>`;
+  for(let k=0;k<5;k++){
+    const a=(k*72-90)*Math.PI/180, a2=(k*72-90+36)*Math.PI/180;
+    s+=`<line x1="${(15*Math.cos(a)).toFixed(1)}" y1="${(15*Math.sin(a)).toFixed(1)}" x2="${(29*Math.cos(a)).toFixed(1)}" y2="${(29*Math.sin(a)).toFixed(1)}" fill="none"/>`;
+    s+=`<polygon points="${pent(47*Math.cos(a2),47*Math.sin(a2),15,k*72+180+36)}"/>`;
+  }
+  s+='</g></svg>';
+  ball.innerHTML=s;
+}
+
+function buildPitch(){
+  const N=cfg.positions, box=$('markers'); box.innerHTML='';
+  for(let i=-N;i<=N;i++){
+    if(i===0) continue;
+    const el=document.createElement('div');
+    const team = i>0 ? 'rot' : 'gelb';
+    el.className='marker'; el.dataset.pos=i; el.style.left=xOf(i)+'%';
+    el.title = `${team==='rot'?cfg.rot:cfg.gelb}: ${Math.abs(i)}. Spieler`;
+    el.innerHTML = `<span class="step">${Math.abs(i)}.</span>` + shirtSVG(team==='rot'?'var(--rot)':'var(--gelb)');
+    box.appendChild(el);
+  }
+  document.querySelector('.goal.left').style.left='0';
+  if(Math.abs(S.pos)>N+1) S.pos=0;
+  renderBall();
+}
+
+function renderBall(){ ball.style.left = xOf(S.pos)+'%'; }
+function rollAnim(){ ball.classList.remove('roll'); void ball.offsetWidth; ball.classList.add('roll'); }
+
+function snapshot(){ return {pos:S.pos, rot:S.score.rot, gelb:S.score.gelb, over:S.over, cards:JSON.parse(JSON.stringify(S.cards)), logLen:cardLog.length}; }
+function pushHist(){ S.hist.push(snapshot()); if(S.hist.length>100) S.hist.shift(); updateButtons(); }
+function undo(){
+  const h=S.hist.pop(); if(!h) return;
+  clearTimeout(S.goalTO); clearTimeout(S.cardTO); hideGoal(); $('cardOverlay').classList.remove('show');
+  S.pos=h.pos; S.score.rot=h.rot; S.score.gelb=h.gelb; S.over=h.over; S.cards=h.cards; if(cardLog.length>h.logLen){ cardLog.length=h.logLen; saveLog(); }
+  renderScore(); renderCards(); renderBall(); rollAnim(); updateButtons();
+}
+
+function moveTo(i, fromDrag=false, noHist=false){
+  if(S.over) return;
+  const N=cfg.positions;
+  i=Math.max(-(N+1),Math.min(N+1,i));
+  if(!noHist) pushHist();
+  S.pos=i; renderBall(); if(!fromDrag) rollAnim();
+  if(i===N+1) scoreGoal('rot'); else if(i===-(N+1)) scoreGoal('gelb');
+}
+
+function awardPoint(team, noHist=false){
+  if(S.over) return;
+  const dir = team==='rot' ? 1 : -1;
+  let p = S.pos;
+  if(p*dir >= 0) p += dir;                    // Ball in der Mitte oder schon im Angriff dieses Teams
+  else p = cfg.rule==='mitte' ? 0 : p+dir;    // Ball war beim Gegner
+  moveTo(p,false,noHist);
+  if(!noHist && ['thinking','paused','drawing','number'].includes(S.phase)) showSolution();
+}
+
+function scoreGoal(team){
+  S.score[team]++; renderScore();
+  $('goalTeam').textContent = `für ${team==='rot'?cfg.rot:cfg.gelb}!`;
+  $('goalTeam').style.color = team==='rot' ? 'var(--rot)' : 'var(--gelb)';
+  document.querySelector('.goal-text').style.color = team==='rot' ? 'var(--rot)' : 'var(--gelb)';
+  $('goalOverlay').classList.add('show');
+  confetti(team); cheer();
+  clearTimeout(S.goalTO);
+  S.goalTO=setTimeout(()=>{
+    hideGoal();
+    if(cfg.afterGoal==='ende'){ S.over=true; showGameOver(); }
+    else { S.pos=0; renderBall(); rollAnim(); }
+    updateButtons();
+  },2800);
+}
+function hideGoal(){ $('goalOverlay').classList.remove('show'); document.querySelectorAll('.confetti').forEach(c=>c.remove()); }
+function confetti(team){
+  const cols = team==='rot' ? ['#e63946','#ffffff','#ff8fa3'] : ['#ffc83d','#ffffff','#ffe29a'];
+  for(let k=0;k<70;k++){
+    const c=document.createElement('div'); c.className='confetti';
+    c.style.left=Math.random()*100+'vw'; c.style.background=pick(cols);
+    c.style.animationDuration=(1.6+Math.random()*1.6)+'s'; c.style.animationDelay=(Math.random()*.6)+'s';
+    document.body.appendChild(c);
+  }
+}
+function showGameOver(){
+  const r=S.score.rot, g=S.score.gelb;
+  const win = r>g ? cfg.rot : g>r ? cfg.gelb : null;
+  setTask({cat:'Abpfiff', q:`<div class="welcome" style="font-size:1em"><b>Spiel beendet!</b><br>${win?`${esc(win)} gewinnt ${r} : ${g}`:`Unentschieden ${r} : ${g}`}<br><span style="font-size:.7em">„Neues Spiel“ für Anstoß</span></div>`, a:'', long:true});
+  $('solution').innerHTML='<span class="wait">⚽</span>';
+  S.phase='idle'; updateButtons();
+}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Gelbe / Rote Karte ---------- */
+let cardLog=[];
+try{ cardLog=JSON.parse(localStorage.getItem('tafelfussball-karten')||'[]'); }catch(e){ cardLog=[]; }
+function saveLog(){ try{ localStorage.setItem('tafelfussball-karten',JSON.stringify(cardLog)); }catch(e){} }
+const teamName = t => t==='rot'?cfg.rot:cfg.gelb;
+const CARD_TITLES={y:'Gelbe Karte',r:'Rote Karte',yr:'Gelb-Rote Karte'};
+
+let pendingCard=null;
+function openCardDialog(team,type){
+  if(S.over) return;
+  pendingCard={team,type};
+  $('cdCard').className='minicard '+type;
+  $('cdTitle').textContent=`${CARD_TITLES[type]} · ${teamName(team)}`;
+  $('cdTitle').style.color = team==='rot'?'var(--rot)':'var(--gelb)';
+  const names=[...new Set(cardLog.filter(c=>c.team===team).map(c=>c.name).filter(Boolean))];
+  $('nameList').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+  $('cdName').value=''; $('cdReason').value=''; $('cdHint').textContent='';
+  $('modalCard').classList.add('show');
+  setTimeout(()=>$('cdName').focus(),50);
+}
+function updateCardHint(){
+  if(!pendingCard) return;
+  const n=$('cdName').value.trim().toLowerCase();
+  const prev=n?cardLog.filter(c=>c.team===pendingCard.team&&c.name.toLowerCase()===n&&c.game===S.game):[];
+  const hasY=prev.some(c=>c.kind==='y');
+  $('cdHint').textContent = pendingCard.type==='y' && hasY && cfg.gr ? '⚠ Hat in diesem Spiel schon Gelb – das wird Gelb-Rot!' : (prev.length?`Bisher in diesem Spiel: ${prev.map(c=>CARD_TITLES[c.kind]).join(', ')}`:'');
+}
+$('cdName').addEventListener('input',updateCardHint);
+function confirmCard(){
+  if(!pendingCard) return;
+  const {team,type}=pendingCard; pendingCard=null;
+  $('modalCard').classList.remove('show');
+  giveCard(team,type,$('cdName').value.trim(),$('cdReason').value.trim());
+}
+$('cdOk').onclick=confirmCard;
+$('cdCancel').onclick=()=>{ pendingCard=null; $('modalCard').classList.remove('show'); };
+['cdName','cdReason'].forEach(id=>$(id).addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); confirmCard(); } }));
+
+function giveCard(team, type, person='', reason=''){
+  if(S.over) return;
+  audio(); pushHist();
+  const c=S.cards[team], opp = team==='rot'?'gelb':'rot';
+  let kind=type;
+  if(type==='y'){
+    c.y++;
+    const prev = person ? cardLog.find(e=>e.team===team && e.game===S.game && e.kind==='y' && e.name.toLowerCase()===person.toLowerCase()) : null;
+    if(prev){ person=prev.name; if(cfg.gr){ kind='yr'; c.r++; } }
+  } else c.r++;
+  const time=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  c.list.push({k:kind,name:person,time});
+  cardLog.push({team,kind,name:person,reason,time,date:new Date().toLocaleDateString('de-DE'),game:S.game}); saveLog();
+  c.list[c.list.length-1].fresh=true;
+  const penalty = kind!=='y' && cfg.red==='punkt';
+  showCardOverlay(kind, person, team, [reason, penalty ? `Punkt für ${teamName(opp)} – der Ball rückt vor.` : (kind==='y' ? 'Verwarnung' : '')].filter(Boolean).join(' · '));
+  clearTimeout(S.cardTO);
+  S.cardTO=setTimeout(()=>{
+    $('cardOverlay').classList.remove('show');
+    renderCards();
+    if(penalty) awardPoint(opp,true);
+  },2600);
+}
+function showCardOverlay(kind, person, team, sub){
+  $('bigCard').className='bigcard '+kind;
+  const nm=$('cardName'); nm.textContent = person || '';
+  const len=(person||'').length;
+  nm.style.fontSize = len<=5 ? 'clamp(2.2rem,4.6vw,4.2rem)' : len<=9 ? 'clamp(1.7rem,3.3vw,3rem)' : len<=14 ? 'clamp(1.3rem,2.4vw,2.2rem)' : 'clamp(1.1rem,1.8vw,1.7rem)';
+  $('cardTxt').textContent = person ? `${CARD_TITLES[kind]} · Team ${teamName(team)}` : `${CARD_TITLES[kind]} für Team ${teamName(team)}!`;
+  $('cardTxt').style.color = kind==='y' ? '#ffd60a' : '#ff4d5a';
+  $('cardSub').textContent = sub||'';
+  $('cardOverlay').classList.add('show');
+  tone(2100,.15,'triangle',.18); if(kind!=='y') tone(2100,.15,'triangle',.18,.25);
+}
+function renderCards(){
+  for(const [t,T] of [['rot','Rot'],['gelb','Gelb']]){
+    $('tally'+T).innerHTML = S.cards[t].list.map(c=>{
+      const cls='chip '+c.k+(c.fresh?' new':''); c.fresh=false;
+      return `<span class="${cls}" title="${esc(CARD_TITLES[c.k]+(c.name?': '+c.name:'')+' ('+c.time+')')}">${c.name?esc(c.name):'&nbsp;&nbsp;'}</span>`;
+    }).join('');
+  }
+}
+function openCardList(){
+  const sw={y:'#ffd60a',r:'#e5091c',yr:'linear-gradient(135deg,#ffd60a 50%,#e5091c 50%)'};
+  if(!cardLog.length){ $('clBody').innerHTML='<div class="cl-empty">Noch keine Karten vergeben. 🙂</div>'; }
+  else{
+    const per={}; cardLog.forEach(c=>{ const k=(c.name||'(ohne Namen)').toLowerCase()+'|'+c.team; per[k]=per[k]||{name:c.name||'(ohne Namen)',team:c.team,list:[]}; per[k].list.push(c.kind); });
+    const sum=Object.values(per).map(p=>`<span>${esc(p.name)} <small style="color:var(--muted)">(${esc(teamName(p.team))})</small>: ${p.list.map(k=>`<i style="display:inline-block;width:11px;height:16px;border-radius:2px;vertical-align:middle;background:${sw[k]}"></i>`).join(' ')}</span>`).join('');
+    $('clBody').innerHTML=`<div class="cl-sum">${sum}</div><table class="cl-table"><tr><th>Datum</th><th>Zeit</th><th>Name</th><th>Team</th><th>Karte</th><th>Grund</th></tr>`+
+      cardLog.slice().reverse().map(c=>`<tr><td>${esc(c.date||'')}</td><td>${esc(c.time)}</td><td><b>${esc(c.name||'–')}</b></td><td>${esc(teamName(c.team))}</td><td><i style="background:${sw[c.kind]}"></i>${CARD_TITLES[c.kind]}</td><td>${esc(c.reason||'')}</td></tr>`).join('')+'</table>';
+  }
+  $('modalCardList').classList.add('show');
+}
+$('btnCardList').onclick=openCardList;
+$('clClose').onclick=()=>$('modalCardList').classList.remove('show');
+let clArm=null;
+$('clClear').onclick=()=>{
+  const b=$('clClear');
+  if(!clArm){ b.textContent='Wirklich leeren?'; clArm=setTimeout(()=>{clArm=null;b.textContent='Liste leeren';},3000); return; }
+  clearTimeout(clArm); clArm=null; b.textContent='Liste leeren'; cardLog=[]; saveLog(); openCardList();
+};
+$('clCopy').onclick=()=>{
+  const txt=cardLog.map(c=>`${c.date||''} ${c.time}\t${c.name||'–'}\t${teamName(c.team)}\t${CARD_TITLES[c.kind]}\t${c.reason||''}`).join('\n');
+  const b=$('clCopy');
+  try{ navigator.clipboard.writeText(txt).then(()=>{b.textContent='✓ Kopiert';setTimeout(()=>b.textContent='Liste kopieren',1500);}).catch(()=>{b.textContent='Kopieren nicht möglich';}); }catch(e){ b.textContent='Kopieren nicht möglich'; }
+};
+document.querySelectorAll('.cbtn').forEach(b=>b.onclick=()=>openCardDialog(b.dataset.team,b.dataset.card));
+
+/* ---------- Ziehen des Balls ---------- */
+let drag=null;
+ball.addEventListener('pointerdown',e=>{
+  if(S.over) return;
+  drag={id:e.pointerId}; ball.setPointerCapture(e.pointerId); ball.classList.add('dragging'); e.preventDefault();
+});
+ball.addEventListener('pointermove',e=>{
+  if(!drag) return;
+  const r=pitch.getBoundingClientRect();
+  const x=Math.max(1,Math.min(99,(e.clientX-r.left)/r.width*100));
+  ball.style.left=x+'%';
+});
+function endDrag(e){
+  if(!drag) return;
+  ball.classList.remove('dragging');
+  const r=pitch.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width*100, N=cfg.positions;
+  let best=0,bd=1e9;
+  for(let i=-(N+1);i<=N+1;i++){ const d=Math.abs(xOf(i)-x); if(d<bd){bd=d;best=i;} }
+  drag=null;
+  if(best===S.pos){ renderBall(); return; }
+  moveTo(best,true);
+  if(['thinking','paused','drawing','number'].includes(S.phase)) showSolution();
+}
+ball.addEventListener('pointerup',endDrag);
+ball.addEventListener('pointercancel',e=>{ drag=null; ball.classList.remove('dragging'); renderBall(); });
+
+pitch.addEventListener('click',e=>{
+  const t=e.target.closest('[data-pos]'); if(!t || t===ball) return;
+  const N=cfg.positions, v=t.dataset.pos;
+  const i = v==='L' ? -(N+1) : v==='R' ? N+1 : +v;
+  if(i!==S.pos){ moveTo(i); if(['thinking','paused','drawing','number'].includes(S.phase)) showSolution(); }
+});
+
+/* =========================================================
+   Ablauf: Aufgabe → Timer → Nummer → Lösung
+   ========================================================= */
+function setTask(t){
+  S.task=t;
+  const tag=$('tag'); tag.textContent=t.cat; tag.classList.toggle('written',!!t.written);
+  const q=$('question'); q.className='question'+(t.long?' long':''); q.innerHTML=`<div class="qin">${t.q}</div>`;
+  $('hint').textContent = t.written ? 'Im Heft schriftlich rechnen!' : (t.cat==='Abpfiff'?'':'Im Kopf rechnen – alle denken mit!');
+}
+
+function startTask(){ if(S.over) return; runTask(nextTask()); }
+function runTask(task, total){
+  audio();
+  setTask(task);
+  $('solution').innerHTML='<span class="wait">Wer ist schneller? Lösung folgt …</span>';
+  total = total || (S.task.written ? cfg.timeW : cfg.time);
+  S.timer.total=total; S.timer.remain=total; S.timer.end=performance.now()+total*1000; S.timer.running=true; S.timer.lastSec=null;
+  S.phase='thinking'; S.number=null;
+  const n=$('bigNum'); n.textContent='?'; n.className='big-num idle'; $('duel').classList.remove('on');
+  $('timerLabel').textContent='Bedenkzeit';
+  updateButtons(); renderTimer();
+}
+
+function togglePause(){
+  if(S.phase==='thinking'){ S.timer.remain=Math.max(0,(S.timer.end-performance.now())/1000); S.timer.running=false; S.phase='paused'; $('timerLabel').textContent='Pausiert'; }
+  else if(S.phase==='paused'){ S.timer.end=performance.now()+S.timer.remain*1000; S.timer.running=true; S.phase='thinking'; $('timerLabel').textContent='Bedenkzeit'; }
+  updateButtons(); renderTimer();
+}
+function addTime(){
+  if(S.phase==='thinking'){ S.timer.end+=10000; S.timer.total=Math.max(S.timer.total,(S.timer.end-performance.now())/1000); }
+  else if(S.phase==='paused'){ S.timer.remain+=10; S.timer.total=Math.max(S.timer.total,S.timer.remain); }
+  renderTimer();
+}
+
+function drawNumber(){
+  S.timer.running=false; S.timer.remain=0; renderTimer();
+  S.phase='drawing'; updateButtons();
+  $('timerLabel').textContent='Zeit ist um!';
+  if(!S.pool.length) refillPool();
+  const idx=R(0,S.pool.length-1), num=S.pool.splice(idx,1)[0];
+  S.number=num;
+  const el=$('bigNum'); el.className='big-num rolling';
+  let k=0; const steps=16;
+  const roll=()=>{
+    if(k<steps){ el.textContent=R(1,cfg.players); if(cfg.players>1) tone(500+k*25,.04,'square',.04); k++; setTimeout(roll,50+k*7); }
+    else {
+      el.textContent=num; el.className='big-num final'; $('duel').classList.add('on'); whistle();
+      if(S.phase==='drawing'){ S.phase='number'; $('solution').innerHTML=`<span class="wait">Nummer ${num}: Wer ist schneller?</span>`; }
+      updateButtons(); renderPool();
+    }
+  };
+  roll();
+}
+
+function showSolution(){
+  if(!S.task) return;
+  S.timer.running=false;
+  if(S.phase==='thinking'||S.phase==='paused'){ S.timer.remain=Math.max(0,(S.timer.end-performance.now())/1000); }
+  S.phase = (S.phase==='drawing') ? 'drawing-sol' : 'solution';
+  const plainLen=S.task.a.replace(/<[^>]+>/g,'').length;
+  $('solution').innerHTML=`<span class="lab">Lösung:</span><span class="val${plainLen>18?' small':''}">${S.task.a}</span>`;
+  if(S.phase==='drawing-sol'){ // Animation läuft noch – danach als Lösung markieren
+    const chk=setInterval(()=>{ if($('bigNum').classList.contains('final')){ clearInterval(chk); S.phase='solution'; updateButtons(); } },60);
+  }
+  updateButtons();
+}
+
+function primary(){
+  switch(S.phase){
+    case 'idle': case 'solution': startTask(); break;
+    case 'thinking': case 'paused': drawNumber(); break;
+    case 'number': showSolution(); break;
+  }
+}
+
+/* ---------- Timer ---------- */
+const CIRC = 2*Math.PI*44;
+$('ring').style.strokeDasharray = CIRC;
+function renderTimer(){
+  let rem = S.timer.running ? Math.max(0,(S.timer.end-performance.now())/1000) : S.timer.remain;
+  if(S.phase==='idle' && !S.task) rem = cfg.time;
+  const frac = S.timer.total ? rem/S.timer.total : 1;
+  const ring=$('ring');
+  ring.style.strokeDashoffset = CIRC*(1-Math.max(0,Math.min(1,frac)));
+  ring.classList.toggle('warn', rem<=10 && rem>5);
+  ring.classList.toggle('alarm', rem<=5);
+  const sec=Math.ceil(rem);
+  const tn=$('timerNum'); tn.textContent=sec;
+  tn.classList.toggle('pulse', S.timer.running && rem<=5 && rem>0);
+  if(S.timer.running){
+    if(sec!==S.timer.lastSec){ if(sec<=5 && sec>0 && S.timer.lastSec!==null) tick(); S.timer.lastSec=sec; }
+    if(rem<=0) drawNumber();
+  }
+}
+setInterval(renderTimer,100);
+
+/* ---------- Anzeige ---------- */
+function renderScore(){ $('scoreRot').textContent=S.score.rot; $('scoreGelb').textContent=S.score.gelb; }
+function renderNames(){
+  $('nameRot').textContent=cfg.rot; $('nameGelb').textContent=cfg.gelb;
+  $('lblRot').textContent=cfg.rot; $('lblGelb').textContent=cfg.gelb;
+  $('dirL').textContent=`◀ ${cfg.gelb} spielt nach links`; $('dirR').textContent=`${cfg.rot} spielt nach rechts ▶`;
+}
+function renderPool(){ $('poolInfo').textContent = `Noch ${S.pool.length} von ${cfg.players} Nummern im Topf`; }
+function updateButtons(){
+  const p=S.phase, b=$('btnPrimary');
+  const labels={idle:'▶ Aufgabe starten', thinking:'🎲 Nummer jetzt ziehen', paused:'🎲 Nummer jetzt ziehen', drawing:'🎲 …', 'drawing-sol':'🎲 …', number:'💡 Lösung zeigen', solution:'▶ Nächste Aufgabe'};
+  b.textContent=labels[p]; b.disabled = p==='drawing' || p==='drawing-sol' || S.over;
+  $('btnPause').disabled = !(p==='thinking'||p==='paused');
+  $('btnPause').textContent = p==='paused' ? '▶ Weiter' : '⏸ Pause';
+  $('btnPlus').disabled = !(p==='thinking'||p==='paused');
+  $('btnSkip').disabled = !(p==='thinking'||p==='paused') ;
+  $('btnDemo').disabled = !(p==='idle'||p==='solution') || S.over;
+  $('btnUndo').disabled = !S.hist.length;
+  $('btnRot').disabled = $('btnGelb').disabled = S.over;
+}
+
+/* ---------- Buttons ---------- */
+$('btnPrimary').onclick=primary;
+$('btnPause').onclick=togglePause;
+$('btnPlus').onclick=addTime;
+$('btnSkip').onclick=()=>{ if(S.phase==='thinking'||S.phase==='paused') startTask(); };
+$('btnRot').onclick=()=>{ audio(); awardPoint('rot'); };
+$('btnGelb').onclick=()=>{ audio(); awardPoint('gelb'); };
+$('btnUndo').onclick=undo;
+let newArm=null;
+$('btnNew').onclick=()=>{
+  const btn=$('btnNew');
+  if(!newArm){ btn.textContent='Wirklich neu?'; btn.classList.add('warn'); newArm=setTimeout(()=>{ newArm=null; btn.textContent='Neues Spiel'; btn.classList.remove('warn'); },3000); return; }
+  clearTimeout(newArm); newArm=null; btn.textContent='Neues Spiel'; btn.classList.remove('warn');
+  resetGame();
+};
+function resetGame(){
+  clearTimeout(S.goalTO); hideGoal();
+  clearTimeout(S.cardTO); $('cardOverlay').classList.remove('show');
+  S.cards={rot:{y:0,r:0,list:[]},gelb:{y:0,r:0,list:[]}}; S.game=Date.now(); renderCards();
+  S.pos=0; S.score={rot:0,gelb:0}; S.hist=[]; S.over=false; S.phase='idle'; S.task=null; S.timer.running=false; S.timer.total=cfg.time; S.timer.remain=cfg.time;
+  refillPool(); renderPool(); renderScore(); renderBall(); rollAnim();
+  showIdle();
+}
+function showIdle(){
+  S.phase='idle'; S.timer.running=false; S.timer.total=cfg.time; S.timer.remain=cfg.time;
+  setTask({cat:'Bereit', q:$('question').dataset.welcome, a:'', long:true});
+  $('hint').textContent='Alle rechnen mit – jede Nummer kann drankommen!';
+  $('solution').innerHTML='<span class="wait">Lösung erscheint später</span>';
+  const n=$('bigNum'); n.textContent='?'; n.className='big-num idle'; $('duel').classList.remove('on');
+  $('timerLabel').textContent='Bedenkzeit';
+  S.task=null; updateButtons(); renderTimer();
+}
+
+/* ---------- Demo-Modus ---------- */
+let demo=null;
+function dsleep(ms){ return new Promise(res=>{ const t=setTimeout(res,ms); if(demo){ demo.timers.push(t); demo.skip=res; } }); }
+function say(step,t,target,pos){
+  if(!demo) return;
+  $('demoStep').textContent=step; $('demoText').innerHTML=t;
+  $('demoBar').classList.toggle('top', pos==='top');
+  document.querySelectorAll('.spot').forEach(e=>e.classList.remove('spot'));
+  (target?[].concat(target):[]).forEach(sel=>document.querySelectorAll(sel).forEach(e=>e.classList.add('spot')));
+}
+async function startDemo(){
+  if(demo || S.over || !['idle','solution'].includes(S.phase)) return;
+  audio();
+  demo={timers:[], skip:null, saved:{pos:S.pos, score:{...S.score}, hist:S.hist.slice(), pool:S.pool.slice(), cards:JSON.parse(JSON.stringify(S.cards)), afterGoal:cfg.afterGoal}};
+  cfg.afterGoal='weiter';
+  const me=demo, alive=()=>demo===me;
+  document.body.classList.add('demo'); $('demoBar').classList.add('show');
+  S.pos=0; S.score={rot:0,gelb:0}; renderScore(); renderBall();
+  const N=cfg.positions, rn=teamName('rot'), gn=teamName('gelb');
+
+  say('1 / 6','Eine <b>Aufgabe</b> erscheint. <b>Alle</b> rechnen still im Kopf mit – niemand ruft rein!','main');
+  await dsleep(2200); if(!alive()) return;
+  runTask({cat:'Demo',q:'3 + 4',a:'7'},5);
+  await dsleep(6600); if(!alive()) return;
+
+  say('2 / 6','Zeit um – eine <b>Nummer</b> wird gezogen. Das Kind aus Rot und das Kind aus Gelb mit dieser Nummer stehen auf und rufen die Lösung.','.number-box');
+  await dsleep(5500); if(!alive()) return;
+
+  say('3 / 6',`<b>${esc(rn)}</b> war schneller und hat richtig „7“ gerufen → der Ball rollt einen Spieler weiter Richtung gelbes Tor.`,'.pitch-zone','top');
+  showSolution(); await dsleep(900); if(!alive()) return;
+  awardPoint('rot');
+  await dsleep(4200); if(!alive()) return;
+
+  say('4 / 6',`Gewinnt danach <b>${esc(gn)}</b>, springt der Ball zurück in die Mitte.`,'.pitch-zone','top');
+  awardPoint('gelb');
+  await dsleep(4200); if(!alive()) return;
+
+  say('5 / 6',`Gewinnt ein Team <b>${N+1}-mal hintereinander</b>, rollt der Ball ins Tor: <b>TOR!</b>`,'.pitch-zone','top');
+  for(let i=0;i<N+1;i++){ await dsleep(1100); if(!alive()) return; awardPoint('rot'); }
+  await dsleep(3600); if(!alive()) return;
+
+  say('6 / 6','Wer vorsagt oder reinruft, bekommt eine <b>Karte mit seinem Namen</b>. Sie bleibt oben beim Team sichtbar.','.team.rot');
+  await dsleep(1500); if(!alive()) return;
+  showCardOverlay('y','Anna','rot','Vorsagen · Verwarnung');
+  await dsleep(2800); if(!alive()) return;
+  $('cardOverlay').classList.remove('show');
+  S.cards.rot.list.push({k:'y',name:'Anna',time:'Demo',fresh:true}); renderCards();
+  await dsleep(3500); if(!alive()) return;
+
+  say('✓','Fertig! Mit <b>„Aufgabe starten“</b> oder der <b>Leertaste</b> geht es richtig los.','#btnPrimary');
+  $('demoNext').textContent='Los geht’s ✓';
+  await dsleep(4000); if(!alive()) return;
+  endDemo();
+}
+function endDemo(){
+  if(!demo) return;
+  demo.timers.forEach(clearTimeout);
+  const sv=demo.saved; demo=null;
+  cfg.afterGoal=sv.afterGoal;
+  clearTimeout(S.cardTO); clearTimeout(S.goalTO); hideGoal(); $('cardOverlay').classList.remove('show');
+  document.querySelectorAll('.spot').forEach(e=>e.classList.remove('spot'));
+  S.pos=sv.pos; S.score=sv.score; S.hist=sv.hist; S.pool=sv.pool; S.cards=sv.cards; S.over=false;
+  document.body.classList.remove('demo'); $('demoBar').classList.remove('show','top'); $('demoNext').textContent='Weiter ▶';
+  renderScore(); renderBall(); renderCards(); renderPool(); showIdle();
+}
+$('btnDemo').onclick=startDemo;
+$('demoStop').onclick=endDemo;
+$('demoNext').onclick=()=>{ if(demo && demo.skip){ const f=demo.skip; demo.skip=null; demo.timers.forEach(clearTimeout); demo.timers=[]; f(); } };
+$('btnFull').onclick=()=>{
+  try{
+    if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+    else (document.documentElement.requestFullscreen?.()||Promise.resolve()).catch(()=>{});
+  }catch(e){}
+};
+
+/* ---------- Einstellungen ---------- */
+function openSettings(){
+  $('sRot').value=cfg.rot; $('sGelb').value=cfg.gelb; $('sPlayers').value=cfg.players; $('sPositions').value=cfg.positions;
+  $('sRule').value=cfg.rule; $('sAfterGoal').value=cfg.afterGoal; $('sTime').value=cfg.time; $('sTimeW').value=cfg.timeW;
+  $('sRed').value=cfg.red; $('sGR').value=cfg.gr; $('sSound').value=cfg.sound; $('sErr').textContent='';
+  $('modalSettings').classList.add('show');
+}
+function saveSettings(){
+  const num=(id,lo,hi,def)=>{ const v=parseInt($(id).value,10); return isNaN(v)?def:Math.max(lo,Math.min(hi,v)); };
+  const oldPlayers=cfg.players, oldPos=cfg.positions;
+  cfg.rot=$('sRot').value.trim()||'Rot'; cfg.gelb=$('sGelb').value.trim()||'Gelb';
+  cfg.players=num('sPlayers',1,30,12); cfg.positions=num('sPositions',1,5,2);
+  cfg.rule=$('sRule').value; cfg.afterGoal=$('sAfterGoal').value;
+  cfg.time=num('sTime',5,300,20); cfg.timeW=num('sTimeW',5,600,120);
+  cfg.red=$('sRed').value; cfg.gr=+$('sGR').value; cfg.sound=+$('sSound').value;
+  saveCfg();
+  if(oldPlayers!==cfg.players){ refillPool(); }
+  if(oldPos!==cfg.positions){ S.pos=0; S.hist=[]; }
+  buildPitch(); renderNames(); renderPool(); updateButtons();
+  if(S.phase==='idle' && !S.timer.running){ S.timer.total=cfg.time; S.timer.remain=cfg.time; }
+  $('modalSettings').classList.remove('show');
+}
+let tDraft=null;
+function openTasks(){
+  tDraft={cats:Object.assign({},cfg.cats), level:cfg.level};
+  $('sCustom').value=cfg.custom; $('tErr').textContent='';
+  renderTasks(); $('modalTasks').classList.add('show');
+}
+function renderTasks(){
+  document.querySelectorAll('#lvlSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.l===tDraft.level));
+  $('groupBox').innerHTML=GROUPS.map(g=>{
+    const on=g.items.filter(i=>tDraft.cats[i.id]).length;
+    const st= on===g.items.length?'on':on?'part':'';
+    return `<div class="group ${st}"><div class="ghead" data-g="${g.id}"><div class="gicon">${g.icon}</div><div class="gname">${g.name}</div><div class="gtoggle"></div></div>
+      <div class="gitems">${g.items.map(i=>`<label class="gitem"><input type="checkbox" data-cat="${i.id}" ${tDraft.cats[i.id]?'checked':''}><span>${i.name}${i.desc?`<small>${i.desc}</small>`:''}</span></label>`).join('')}</div></div>`;
+  }).join('');
+  $('customBox').classList.toggle('show',!!tDraft.cats.custom);
+  const n=CATS.filter(c=>tDraft.cats[c.id]).length;
+  $('tCount').textContent = n ? `${n} Aufgabenart${n>1?'en':''} ausgewählt` : 'Nichts ausgewählt';
+}
+$('groupBox').addEventListener('click',e=>{
+  const h=e.target.closest('.ghead');
+  if(h){ const g=GROUPS.find(x=>x.id===h.dataset.g); const all=g.items.every(i=>tDraft.cats[i.id]); g.items.forEach(i=>tDraft.cats[i.id]=!all); renderTasks(); }
+});
+$('groupBox').addEventListener('change',e=>{ const c=e.target.dataset.cat; if(c){ tDraft.cats[c]=e.target.checked; renderTasks(); } });
+$('lvlSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ tDraft.level=+b.dataset.l; renderTasks(); } });
+$('tAll').onclick=()=>{ CATS.forEach(c=>tDraft.cats[c.id]=c.id!=='custom'); renderTasks(); };
+$('tNone').onclick=()=>{ CATS.forEach(c=>tDraft.cats[c.id]=false); renderTasks(); };
+$('tSave').onclick=()=>{
+  const custom=$('sCustom').value;
+  if(!CATS.some(c=>tDraft.cats[c.id])){ $('tErr').textContent='Bitte mindestens eine Aufgabenart auswählen.'; return; }
+  if(tDraft.cats.custom && !parseCustom(custom).length){ $('tErr').textContent='„Eigene Aufgaben“ ist an, aber es gibt keine gültige Zeile (Format: Aufgabe = Lösung).'; return; }
+  cfg.cats=tDraft.cats; cfg.level=tDraft.level; cfg.custom=custom; saveCfg(); recent.length=0;
+  $('modalTasks').classList.remove('show'); renderTaskInfo();
+};
+$('tCancel').onclick=()=>$('modalTasks').classList.remove('show');
+$('btnTasks').onclick=openTasks;
+function renderTaskInfo(){
+  const on=GROUPS.filter(g=>g.items.some(i=>cfg.cats[i.id])).map(g=>g.name);
+  $('btnTasks').title='Aktiv: '+on.join(', ')+' · '+['','leicht','mittel','schwer'][cfg.level];
+}
+renderTaskInfo();
+$('btnSettings').onclick=openSettings;
+$('sCancel').onclick=()=>$('modalSettings').classList.remove('show');
+$('sSave').onclick=saveSettings;
+$('btnHelp').onclick=()=>$('modalHelp').classList.add('show');
+$('hClose').onclick=()=>$('modalHelp').classList.remove('show');
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('show'); }));
+
+/* ---------- Tastatur ---------- */
+document.addEventListener('keydown',e=>{
+  if(demo){ if(e.key==='Escape') endDemo(); else if(e.code==='Space'||e.key==='ArrowRight'||e.key==='Enter') $('demoNext').click(); e.preventDefault(); return; }
+  const modalOpen=document.querySelector('.modal.show');
+  if(e.key==='Escape'){ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('show')); return; }
+  if(modalOpen || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if(e.code==='Space'||e.key==='Enter'){ e.preventDefault(); if(document.activeElement && document.activeElement.tagName==='BUTTON') document.activeElement.blur(); if(!$('btnPrimary').disabled) primary(); }
+  else if(e.key==='ArrowRight'){ e.preventDefault(); audio(); awardPoint('rot'); }
+  else if(e.key==='ArrowLeft'){ e.preventDefault(); audio(); awardPoint('gelb'); }
+  else if(e.key==='p'||e.key==='P'){ togglePause(); }
+  else if(e.key==='z'||e.key==='Z'){ undo(); }
+});
+
+/* ---------- Start ---------- */
+$('question').dataset.welcome=$('question').innerHTML;
+buildBall(); buildPitch(); renderNames(); renderScore(); renderPool(); updateButtons();
+S.timer.total=cfg.time; S.timer.remain=cfg.time; renderTimer();
+</script>
+</body>
+</html>
