@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teilbar durch 3, 4, 6?</title>
+<style>
+/* VOICE: ruhig und klar, für die ganze Klasse an der Tafel
+   IDEA: eine Abstimmung mit roten und grünen Karten
+   PICTURE: die Aussage riesig, darunter ein ablaufender Ring
+   COLOUR and TYPE: Weiß, Hellgrau #F5F5F7, Text #1D1D1F, Blau #0071E3, Grün #248A3D, Rot #D70015; Arial
+   LAYOUT: Einstellungen oben, Aussage mittig, Timer und Knöpfe darunter, Auflösung als farbige Fläche */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--tile:light-dark(#f5f5f7,#1f1f22);--ink:light-dark(#1d1d1f,#f5f5f7);--mut:light-dark(#6e6e73,#a1a1a6);--blue:light-dark(#0071e3,#2997ff);--ok:#248a3d;--no:#d70015;--line:light-dark(#d2d2d7,#3a3a3c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Arial,"Helvetica Neue",Helvetica,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+h1{margin:0;font-size:clamp(24px,2.8vw,34px);line-height:1.05;letter-spacing:-.02em}
+.zaehler{color:var(--mut)}
+.einst{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px;align-items:center}
+.gruppe{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gruppe span{color:var(--mut);font-size:15px;margin-right:4px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 16px;background:var(--tile)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.buehne{margin-top:clamp(20px,3vw,36px);border-radius:32px;background:var(--tile);padding:clamp(24px,4vw,56px) 20px;text-align:center;transition:background .35s,color .35s;position:relative}
+.buehne.wahr{background:var(--ok);color:#fff}.buehne.falsch{background:var(--no);color:#fff}
+.kick{font-size:clamp(17px,1.8vw,22px);color:var(--mut);margin:0 0 6px}
+.wahr .kick,.falsch .kick{color:rgba(255,255,255,.85)}
+.aussage{font-weight:700;font-size:clamp(56px,11vw,150px);line-height:1;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.inworten{font-size:clamp(22px,2.8vw,36px);margin-top:14px;font-weight:700}
+.rel{display:inline-flex;align-items:center}
+.bar{position:relative;display:inline-block;width:.06em;min-width:3px;height:1em;margin:0 .22em;background:currentColor;border-radius:4px}
+.frage{color:var(--blue);margin:0 .18em;font-weight:700}
+.bar.not::after{content:"";position:absolute;left:50%;top:50%;width:.55em;height:.06em;min-height:3px;background:currentColor;border-radius:4px;transform:translate(-50%,-50%) rotate(-62deg)}
+.end{transition:color .3s}
+.zeigen .end{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.12em}
+.uhr{display:flex;justify-content:center;margin-top:clamp(18px,3vw,30px);height:clamp(110px,14vw,150px)}
+.uhr svg{height:100%;aspect-ratio:1}
+.uhr .spur{fill:none;stroke:var(--line);stroke-width:8}
+.uhr .lauf{fill:none;stroke:var(--blue);stroke-width:8;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+.uhr text{font:700 34px Arial,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.hoch{font-weight:700;font-size:clamp(34px,5vw,64px);line-height:1.1}
+.karten{display:flex;justify-content:center;gap:18px;margin-top:8px}
+.karte{width:clamp(46px,5vw,64px);aspect-ratio:3/4;border-radius:10px;transform:rotate(-8deg);animation:wink 1s ease-in-out infinite alternate}
+.karte.g{background:var(--ok)}.karte.r{background:var(--no);transform:rotate(8deg);animation-delay:.3s}
+@keyframes wink{to{translate:0 -10px}}
+.ergebnis{font-size:clamp(34px,5vw,64px);font-weight:700;line-height:1.1;margin-top:20px}
+.why{font-size:clamp(19px,2.1vw,26px);margin-top:14px;max-width:900px;margin-inline:auto}
+.why .rel{font-weight:700}
+.knoepfe{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:clamp(18px,3vw,28px)}
+.primary{background:var(--blue);color:#fff;font-weight:700;font-size:20px;padding:0 34px;min-height:58px}
+.secondary{font-size:19px;padding:0 26px;min-height:58px}
+.legende{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;margin-top:22px;color:var(--mut)}
+.legende i{display:inline-block;width:18px;height:24px;border-radius:4px;vertical-align:-6px;margin-right:8px}
+details{margin-top:26px;background:var(--tile);border-radius:22px;padding:6px 22px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:8px 0 18px}
+.rules b{color:var(--blue)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:820px){.rules{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Teilbar durch 3, 4 oder 6?</h1>
+    <div class="zaehler" id="zaehler"></div>
+  </header>
+
+  <div class="einst">
+    <div class="gruppe" role="group" aria-label="Teiler"><span>Teiler</span>
+      <button class="chip td" data-d="3" aria-pressed="true">3</button>
+      <button class="chip td" data-d="4" aria-pressed="true">4</button>
+      <button class="chip td" data-d="6" aria-pressed="true">6</button>
+    </div>
+    <div class="gruppe" role="group" aria-label="Länge der Zahl"><span>Zahl</span>
+      <button class="chip ln" data-len="2-3" aria-pressed="true">2–3 Stellen</button>
+      <button class="chip ln" data-len="3-4" aria-pressed="false">3–4 Stellen</button>
+      <button class="chip ln" data-len="4-6" aria-pressed="false">4–6 Stellen</button>
+    </div>
+    <div class="gruppe" role="group" aria-label="Bedenkzeit"><span>Zeit</span>
+      <button class="chip zt" data-s="5" aria-pressed="false">5 s</button>
+      <button class="chip zt" data-s="10" aria-pressed="true">10 s</button>
+      <button class="chip zt" data-s="15" aria-pressed="false">15 s</button>
+    </div>
+  </div>
+
+  <section class="buehne" id="buehne" aria-live="polite">
+    <p class="kick" id="kick">Überlege …</p>
+    <div class="aussage" id="aussage"></div>
+    <div class="inworten" id="inworten"></div>
+    <div id="unten"></div>
+  </section>
+
+  <div class="knoepfe">
+    <button class="primary" id="haupt">Auflösen</button>
+    <button class="secondary" id="naechste">Überspringen</button>
+  </div>
+
+  <div class="legende">
+    <span><i style="background:var(--ok)"></i>Grüne Karte: ist ein Teiler</span>
+    <span><i style="background:var(--no)"></i>Rote Karte: ist kein Teiler</span>
+  </div>
+
+  <details>
+    <summary>Regeln anzeigen</summary>
+    <div class="rules">
+      <div><b>Teilbar durch 3</b><br>Ist die <b>Quersumme</b> durch 3 teilbar, dann auch die Zahl.</div>
+      <div><b>Teilbar durch 4</b><br>Schau auf die <b>letzten zwei Ziffern</b>. Sind sie durch 4 teilbar, dann auch die Zahl.</div>
+      <div><b>Teilbar durch 6</b><br>Die Zahl muss durch <b>2 und 3</b> teilbar sein.</div>
+    </div>
+  </details>
+</div>
+
+<script>
+{
+  let teiler = [3, 4, 6], len = "2-3", sek = 10, nr = 0;
+  let d = 3, zahl = 0, status = "denken", rest = 0, takt = null;
+
+  const $ = id => document.getElementById(id);
+  const fmt = n => { const s = String(n); return s.length >= 5 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, " ") : s; };
+  const qs = n => String(n).split("").reduce((a, c) => a + +c, 0);
+  const nb = t => t.replace(/ ([:=+]) /g, " $1 ");
+  // teilt: true = Strich, false = durchgestrichener Strich, null = Fragezeichen
+  const rel = (dd, n, teilt, end) => {
+    const s = fmt(n), z = end ? s.slice(0, -2) + `<span class="end">${s.slice(-2)}</span>` : s;
+    const mitte = teilt === null ? `<span class="frage">?</span>` : `<span class="bar${teilt ? "" : " not"}" aria-hidden="true"></span>`;
+    return `<span class="rel">${dd}${mitte}${z}<span class="sr">${teilt === null ? " – Teiler? " : teilt ? " teilt " : " teilt nicht "}</span></span>`;
+  };
+
+  function zufallszahl(soll) {
+    const [a, b] = len.split("-").map(Number);
+    const L = a + Math.floor(Math.random() * (b - a + 1));
+    let n = 0;
+    for (let i = 0; i < 3000; i++) {
+      n = 10 ** (L - 1) + Math.floor(Math.random() * 9 * 10 ** (L - 1));
+      if ((n % d === 0) === soll && n !== zahl) break;
+    }
+    return n;
+  }
+
+  function erkl() {
+    const s = String(zahl), q = qs(zahl);
+    if (d === 3) return `Quersumme: ${s.split("").join(" + ")} = ${q}. ${q} ist ${q % 3 ? "nicht " : ""}durch 3 teilbar.`;
+    if (d === 4) { const e = +s.slice(-2); return `Letzte zwei Ziffern: ${s.slice(-2)}. ${e} : 4 = ${Math.floor(e / 4)}${e % 4 ? " Rest " + (e % 4) : ""}.`; }
+    return `Durch 2? ${zahl % 2 ? "Nein, ungerade" : "Ja, gerade"}. Durch 3? ${zahl % 3 ? "Nein" : "Ja"}, Quersumme ${q}.`;
+  }
+
+  function ring() {
+    const U = 2 * Math.PI * 52, anteil = rest / sek;
+    return `<div class="uhr"><svg viewBox="0 0 120 120" aria-label="noch ${rest} Sekunden">
+      <circle class="spur" cx="60" cy="60" r="52"/>
+      <circle class="lauf" cx="60" cy="60" r="52" stroke-dasharray="${U}" stroke-dashoffset="${U * (1 - anteil)}" style="transition:stroke-dashoffset 1s linear"/>
+      <text x="60" y="62">${rest}</text></svg></div>`;
+  }
+
+  function render() {
+    const teilt = zahl % d === 0, auf = status === "aufgeloest", b = $("buehne");
+    b.className = "buehne" + (auf ? (teilt ? " wahr" : " falsch") : "") + (auf && d === 4 ? " zeigen" : "");
+    $("aussage").innerHTML = rel(d, zahl, auf ? teilt : null, true);
+    $("inworten").textContent = auf ? `${d} ist ${teilt ? "ein" : "kein"} Teiler von ${fmt(zahl)}.` : `Ist ${d} ein Teiler von ${fmt(zahl)}?`;
+    $("zaehler").textContent = `Frage ${nr}`;
+    if (status === "denken") {
+      $("kick").textContent = "Überlege …";
+      $("unten").innerHTML = ring();
+      $("haupt").textContent = "Auflösen";
+    } else if (status === "hoch") {
+      $("kick").textContent = "Teiler oder kein Teiler?";
+      $("unten").innerHTML = `<div class="uhr" style="height:auto;flex-direction:column;align-items:center;gap:10px"><div class="hoch">Karten hoch!</div><div class="karten"><span class="karte g"></span><span class="karte r"></span></div></div>`;
+      $("haupt").textContent = "Auflösen";
+    } else {
+      $("kick").textContent = teilt ? "Grüne Karte" : "Rote Karte";
+      $("unten").innerHTML = `<div class="why">${nb(erkl())}</div>`;
+      $("haupt").textContent = "Nächste Frage";
+    }
+    $("naechste").hidden = status === "aufgeloest";
+  }
+
+  function stopp() { if (takt) { clearInterval(takt); takt = null; } }
+
+  function neu() {
+    stopp();
+    d = teiler[Math.floor(Math.random() * teiler.length)];
+    zahl = zufallszahl(Math.random() < .5);
+    nr++; rest = sek; status = "denken"; render();
+    takt = setInterval(() => {
+      rest--;
+      if (rest <= 0) { stopp(); status = "hoch"; render(); return; }
+      const t = document.querySelector(".uhr text"), c = document.querySelector(".uhr .lauf");
+      if (t && c) { t.textContent = rest; const U = 2 * Math.PI * 52; c.setAttribute("stroke-dashoffset", U * (1 - rest / sek)); }
+    }, 1000);
+    // Ring direkt nach dem Zeichnen anlaufen lassen
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const c = document.querySelector(".uhr .lauf"); if (c) c.setAttribute("stroke-dashoffset", 2 * Math.PI * 52 * (1 / sek));
+    }));
+  }
+
+  function aufloesen() { stopp(); status = "aufgeloest"; render(); }
+
+  function haupt() { status === "aufgeloest" ? neu() : aufloesen(); }
+
+  function chips(sel, attr, onPick, multi) {
+    document.querySelectorAll(sel).forEach(c => c.addEventListener("click", () => {
+      if (multi) {
+        const an = c.getAttribute("aria-pressed") === "true";
+        if (an && document.querySelectorAll(sel + '[aria-pressed="true"]').length === 1) return; // mindestens ein Teiler
+        c.setAttribute("aria-pressed", !an);
+      } else document.querySelectorAll(sel).forEach(x => x.setAttribute("aria-pressed", x === c));
+      onPick();
+      neu();
+    }));
+  }
+  chips(".td", "d", () => { teiler = [...document.querySelectorAll('.td[aria-pressed="true"]')].map(x => +x.dataset.d); }, true);
+  chips(".ln", "len", () => { len = document.querySelector('.ln[aria-pressed="true"]').dataset.len; });
+  chips(".zt", "s", () => { sek = +document.querySelector('.zt[aria-pressed="true"]').dataset.s; });
+
+  $("haupt").addEventListener("click", haupt);
+  $("naechste").addEventListener("click", neu);
+  document.addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && !e.target.closest("button, summary")) { e.preventDefault(); haupt(); }
+  });
+
+  neu();
+}
+</script>
+</body>
+</html>
