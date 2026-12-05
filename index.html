@@ -109,6 +109,11 @@ h2{margin:2px 0 0;font-size:clamp(24px,3vw,32px);font-weight:700}
 .card p{margin:6px 0 0;font-size:18px;color:var(--grau)}
 .pille{display:inline-block;margin-top:12px;font-size:14px;color:var(--text);background:var(--hell);border-radius:999px;padding:4px 12px}
 .start{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;background:var(--blau);color:#fff;font-weight:700;font-size:18px;border-radius:999px;padding:12px 22px;text-decoration:none;transition:background .2s}
+.startbox{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.lehrer{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-size:14px;font-weight:700;color:var(--grau);text-decoration:none;border-radius:999px;padding:6px 14px;background:var(--hell);transition:background .2s,color .2s}
+.lehrer svg{width:15px;height:15px}
+.lehrer:focus-visible{outline:3px solid var(--blau);outline-offset:3px}
+.lehrer.fehlt{display:none}
 .card.fehlt{pointer-events:none}
 .card.fehlt .qrbtn{opacity:.4}
 .card.fehlt .start{background:var(--linie);color:var(--grau)}
@@ -124,6 +129,7 @@ h2{margin:2px 0 0;font-size:clamp(24px,3vw,32px);font-weight:700}
   .card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(0,0,0,.08)}
   .card:hover .start{background:#0077ED}
   .qrbtn:hover{background:var(--hell2)}
+  .lehrer:hover{background:var(--hell2);color:var(--text)}
   .hl:hover{transform:translateY(-2px)}
   .hl .qrbtn:hover{background:rgba(255,255,255,.28)}
   .hl:hover .start{background:#F5F5F7}
@@ -150,6 +156,7 @@ footer code{font-family:var(--code);font-size:15px;color:var(--text);background:
   .hlicon{width:54px;height:54px;border-radius:15px}
   .hlicon svg{width:28px;height:28px}
   .start{flex:1}
+  .startbox{flex:1}
 }
 /* QR-Fenster */
 .qrmodal{position:fixed;inset:0;z-index:100;background:rgba(29,29,31,.45);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
@@ -203,11 +210,12 @@ footer code{font-family:var(--code);font-size:15px;color:var(--text);background:
    Ein Eintrag sieht so aus:
      { titel: "…", text: "…", datei: "dateiname.html", icon: "schloss", thema: "…" }
    - icon: eines dieser Symbole (Name in Anführungszeichen):
-       schach, schloss, binaer, code, computer, chip, wlan, schild,
+       schach, schloss, binaer, code, computer, chip, wlan, schild, datenbank,
        rechnen, teilen, raster, geometrie, diagramm, buch, spiel, idee, stern, geschenk, datei
      (ein Emoji wie "🎲" geht weiterhin auch)
    - datei: genau so geschrieben wie auf GitHub (Groß-/Kleinschreibung!)
    - icon und thema dürfen auch weggelassen werden
+   - lehrer: "datei_lul.html" fügt unter „Starten“ einen kleinen Knopf „Lehrerversion“ hinzu (optional)
    - mehrere Einträge mit Komma trennen
    - eine neue Klasse anlegen:  "Klasse 6": [],
    Leere Klassen zeigen automatisch „Hier kommt bald etwas“.
@@ -231,7 +239,7 @@ var FAECHER = {
         datei: "sissa_schachbrett_potenzen.html", icon: "schach", thema: "Potenzen" },
       { titel: "Teilbar durch 3, 4 oder 6?",
         text:  "Zufallszahlen prüfen: Quersumme, letzte zwei Ziffern und die Regel für 6.",
-        datei: "Teilbarkeit_3_4_6.html", icon: "teilen", thema: "Teilbarkeit" },
+        datei: "Teilbarkeit_3_4_6.html", lehrer: "Teilbarkeit_3_4_6_lul.html", icon: "teilen", thema: "Teilbarkeit" },
       { titel: "Sieb des Eratosthenes",
         text:  "Schritt für Schritt alle Primzahlen bis 100 finden: Vielfache streichen, Primzahlen einkreisen.",
         datei: "Sieb_des_Eratosthenes.html", icon: "raster", thema: "Primzahlen" }
@@ -246,7 +254,11 @@ var FAECHER = {
   "Informatik": {
     "Klasse 7": [],
     "Klasse 8": [],
-    "Klasse 9": [],
+    "Klasse 9": [
+      { titel: "Hilfe zu Datenbanken",
+        text:  "Zum Nachschlagen: Erklärungen und Hilfen rund um Datenbanken.",
+        datei: "datenbanken_readme.html", icon: "datenbank", thema: "Datenbanken" }
+    ],
     "Klasse 10": [],
     "Sonstiges": [
       { titel: "Operation Tresor – Junior",
@@ -394,6 +406,7 @@ var QR = (function(){
     computer:'<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M7 20h10M9 16v4M15 16v4"/>',
     chip:'<rect x="5" y="5" width="14" height="14" rx="1"/><path d="M9 9h6v6H9z"/><path d="M3 10h2M3 14h2M10 3v2M14 3v2M21 10h-2M21 14h-2M14 21v-2M10 21v-2"/>',
     wlan:'<path d="M12 18h.01"/><path d="M9.2 15.2a4 4 0 0 1 5.6 0"/><path d="M6.3 12.3a8 8 0 0 1 11.4 0"/><path d="M3.5 9.5a12 12 0 0 1 17 0"/>',
+    datenbank:'<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
     schild:'<path d="M12 3a12 12 0 0 0 8.5 3A12 12 0 0 1 12 21 12 12 0 0 1 3.5 6 12 12 0 0 0 12 3"/>',
     rechnen:'<rect x="4" y="3" width="16" height="18" rx="2"/><rect x="8" y="7" width="8" height="3" rx="1"/><path d="M8 14v.01M12 14v.01M16 14v.01M8 17v.01M12 17v.01M16 17v.01"/>',
     teilen:'<path d="M5 12h14"/><circle cx="12" cy="6" r="1.2"/><circle cx="12" cy="18" r="1.2"/>',
@@ -411,6 +424,7 @@ var QR = (function(){
     var p = SYMBOLE[name||"datei"];
     return p ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>' : esc(name);
   }
+  var LEHRERICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 9L12 4 2 9l10 5 10-5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/></svg>';
   var PFEIL = '<svg viewBox="0 0 18 18" fill="none"><path d="M4 7l5 5 5-5" stroke="#1D1D1F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var online = /^https?:/.test(location.protocol), box = document.getElementById("faecher"), F = {};
 
@@ -568,7 +582,9 @@ var QR = (function(){
            '<span class="icon" aria-hidden="true">'+symbol(it.icon)+'</span>'+
            '<span><h3>'+esc(it.titel)+'</h3>'+(it.text?'<p>'+esc(it.text)+'</p>':'')+(it.thema?'<span class="pille">'+esc(it.thema)+'</span>':'')+'</span>'+
            '<span class="aktionen"><button type="button" class="qrbtn" data-i="'+i+'" aria-label="QR-Code für '+esc(it.titel)+' zeigen" title="QR-Code zeigen">'+QRICON+'</button>'+
-           '<a class="start" href="'+encodeURI(it.datei)+'">Starten <span aria-hidden="true">›</span></a></span></div>';
+           '<span class="startbox"><a class="start" href="'+encodeURI(it.datei)+'">Starten <span aria-hidden="true">›</span></a>'+
+           (it.lehrer ? '<a class="lehrer" href="'+encodeURI(it.lehrer)+'" title="Version für Lehrkräfte">'+LEHRERICON+'Lehrerversion</a>' : '')+
+           '</span></span></div>';
     });
     el.querySelector(".inhalt").innerHTML = h+'</div>';
     Array.prototype.forEach.call(el.querySelectorAll(".card"),function(c){
@@ -581,6 +597,10 @@ var QR = (function(){
     if(online) Array.prototype.forEach.call(el.querySelectorAll(".card"),function(c){
       fetch(c.getAttribute("data-href"),{method:"HEAD",cache:"no-store"}).then(function(r){
         if(!r.ok){ c.classList.add("fehlt"); c.querySelector(".start").textContent = "Noch nicht online"; }
+      }).catch(function(){});
+      var lu = c.querySelector(".lehrer");
+      if(lu) fetch(lu.getAttribute("href"),{method:"HEAD",cache:"no-store"}).then(function(r){
+        if(!r.ok) lu.classList.add("fehlt");
       }).catch(function(){});
     });
   }
