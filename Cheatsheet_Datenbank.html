@@ -106,6 +106,10 @@
   .znr{width:28px; height:28px; border-radius:50%; background:var(--hell); color:var(--blau); font-weight:700; font-size:15px; display:grid; place-content:center; flex:none}
   .ztitel{font-weight:700; font-size:18px; margin-bottom:4px}
   .zinfo table.mini td{font-size:15px}
+  .zwei2{display:grid; grid-template-columns:1.3fr 1fr; gap:14px; align-items:start}
+  #s8 table.daten{background:var(--kachel)}
+  #s8 .dtab{margin:0}
+  @media (max-width:900px){ .zwei2{grid-template-columns:1fr} }
   .zeile2.weit .fenster:has(img[alt^="Schaltflächen"]),.zeile2.weit .fenster:has(img[alt^="Kombinationsfeld"]){max-width:720px}
   .zeile2.weit .tabs{float:none; margin:0 0 10px}
   .zinfo table.mini{background:#fff !important}
@@ -359,15 +363,19 @@
     
 </div></section>
 <section class="st" id="s8" style="--pc:#ea580c"><span class="n">8</span><div class="card"><p class="tag">Access</p><h2>Daten eingeben</h2>
-<div class="hinweis"><p><b>Erst PFLEGER und GEHEGE, dann TIER.</b></p></div>
-    <button class="knopf">Lösung zeigen</button>
-    <div class="loesung">
-      <p class="etikett">Lösung</p>
-      <div class="dtab"><p class="dname">PFLEGER</p><table class="daten"><tr><th><span class='ps'>PS</span> pfleger_id</th><th>vname</th><th>nname</th></tr><tr><td>1</td><td>Anna</td><td>Schulz</td></tr><tr><td>2</td><td>Tom</td><td>Becker</td></tr></table></div>
-      <div class="dtab"><p class="dname">GEHEGE</p><table class="daten"><tr><th><span class='ps'>PS</span> gehege_id</th><th>bezeichnung</th><th>groesse_qm</th><th>beheizt</th></tr><tr><td>1</td><td>Hundewiese</td><td>40</td><td>Nein</td></tr><tr><td>2</td><td>Katzenhaus</td><td>25</td><td>Ja</td></tr><tr><td>3</td><td>Kleintierhaus</td><td>15</td><td>Ja</td></tr></table></div>
-      <div class="dtab"><p class="dname">TIER</p><table class="daten"><tr><th><span class='ps'>PS</span> tier_id</th><th>name</th><th>tierart</th><th>geburtsdatum</th><th>vermittelt</th><th><span class='fs'>FS</span> pfleger_id</th><th><span class='fs'>FS</span> gehege_id</th></tr><tr><td>1</td><td>Luna</td><td>Hund</td><td>12.03.2021</td><td>Nein</td><td>1</td><td>1</td></tr><tr><td>2</td><td>Felix</td><td>Katze</td><td></td><td>Ja</td><td>1</td><td>2</td></tr><tr><td>3</td><td>Mimi</td><td>Katze</td><td></td><td>Nein</td><td>2</td><td>2</td></tr><tr><td>4</td><td>Hoppel</td><td>Kaninchen</td><td></td><td>Nein</td><td>2</td><td>3</td></tr></table></div>
-      <p class="zinfo">Die IDs vergibt Access selbst. Fehlende Angaben bleiben leer.</p>
-    </div>
+<div class="hinweis"><p><b>Reihenfolge: SCHÜLER und REGISSEUR zuerst, FILM zuletzt.</b> &nbsp;·&nbsp; FILM braucht ihre IDs.</p></div>
+<div class="regeln">
+<div class="regel">Tabelle mit <span class="ui">Doppelklick</span> öffnen › in die Zeile mit <b>✱</b> klicken</div>
+<div class="regel">Feld für Feld tippen, mit <span class="ui">Tab</span> weiter · die <b class="bl">ID</b> vergibt Access selbst</div>
+<div class="regel">Bei <span class="fs">FS</span> die <b>Nummer</b> eintragen, z. B. Titanic › regisseur_id von James Cameron</div>
+</div>
+<p class="etikett" style="margin:4px 0 0">Filmtauschbörse · diese Daten eintragen</p>
+<div class="zwei2">
+<div class="dtab"><p class="dname">SCHÜLER</p><table class="daten"><tr><th>vname</th><th>nname</th><th>klasse</th><th>geburtsdatum</th></tr><tr><td>Lea</td><td>Hoffmann</td><td>9a</td><td>14.03.2011</td></tr><tr><td>Max</td><td>Schneider</td><td>9a</td><td>02.09.2011</td></tr><tr><td>Sophie</td><td>Wagner</td><td>9b</td><td>27.11.2011</td></tr><tr><td>Paul</td><td>Fischer</td><td>9b</td><td>08.05.2012</td></tr><tr><td>Mia</td><td>Becker</td><td>9a</td><td>19.01.2012</td></tr></table></div>
+<div class="dtab"><p class="dname">REGISSEUR</p><table class="daten"><tr><th>vname</th><th>nname</th><th>nationalität</th></tr><tr><td>James</td><td>Cameron</td><td>kanadisch</td></tr><tr><td>Christopher</td><td>Nolan</td><td>britisch</td></tr><tr><td>Quentin</td><td>Tarantino</td><td>US-amerikanisch</td></tr></table></div>
+</div>
+<div class="dtab"><p class="dname">FILM</p><table class="daten"><tr><th>titel</th><th>erscheinungsjahr</th><th>fsk</th><th><span class='fs'>FS</span> Regisseur</th><th><span class='fs'>FS</span> Schüler</th><th>verfügbar</th></tr><tr><td>Titanic</td><td>1997</td><td>12</td><td>James Cameron</td><td>Lea Hoffmann</td><td>Ja</td></tr><tr><td>Terminator 2 – Tag der Abrechnung</td><td>1991</td><td>16</td><td>James Cameron</td><td>Max Schneider</td><td>Nein</td></tr><tr><td>Avatar: The Way of Water</td><td>2022</td><td>12</td><td>James Cameron</td><td>Mia Becker</td><td>Ja</td></tr><tr><td>The Dark Knight</td><td>2008</td><td>16</td><td>Christopher Nolan</td><td>Paul Fischer</td><td>Ja</td></tr><tr><td>Dunkirk</td><td>2017</td><td>12</td><td>Christopher Nolan</td><td>Sophie Wagner</td><td>Nein</td></tr><tr><td>Tenet</td><td>2020</td><td>12</td><td>Christopher Nolan</td><td>Max Schneider</td><td>Ja</td></tr><tr><td>Oppenheimer</td><td>2023</td><td>12</td><td>Christopher Nolan</td><td>Lea Hoffmann</td><td>Ja</td></tr><tr><td>Pulp Fiction</td><td>1994</td><td>16</td><td>Quentin Tarantino</td><td>Paul Fischer</td><td>Nein</td></tr><tr><td>Inglourious Basterds</td><td>2009</td><td>16</td><td>Quentin Tarantino</td><td>Sophie Wagner</td><td>Ja</td></tr><tr><td>Django Unchained</td><td>2012</td><td>16</td><td>Quentin Tarantino</td><td>Mia Becker</td><td>Ja</td></tr></table></div>
+<p class="zinfo" style="font-size:15px">Steht ein Datensatz schon in der Tabelle, nicht doppelt eintragen.</p>
 </div></section>
 <section class="st" id="s9" style="--pc:#ea580c"><span class="n">9</span><div class="card"><p class="tag">Access</p><h2>Formular erstellen</h2>
 <div class="ablauf">
