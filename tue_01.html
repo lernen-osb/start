@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>TÜ – Binärcode</title>
+<style>
+:root{
+  --weiss:#FFFFFF; --hell:#F5F5F7; --hell2:#EBEBEF; --text:#1D1D1F; --grau:#6E6E73; --linie:#E5E5EA;
+  --blau:#0071E3; --blauT:#E8F1FC;
+  --font:Arial,"Helvetica Neue",Helvetica,sans-serif; --code:Consolas,"SF Mono",Menlo,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--weiss);color:var(--text);font-family:var(--font);font-size:18px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:56px 28px 72px}
+
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.kicker{font-size:15px;color:var(--grau)}
+.datum{font-size:15px;color:var(--grau);white-space:nowrap}
+h1{margin:10px 0 36px;font-size:clamp(40px,6.6vw,68px);line-height:1.05;font-weight:700;letter-spacing:-.02em}
+
+/* Code-Kachel */
+.codebox{background:var(--blau);color:#fff;border-radius:26px;padding:30px 32px;box-shadow:0 16px 36px rgba(0,113,227,.25);margin-bottom:28px;animation:rein .5s var(--ease) backwards}
+.codekick{font-size:15px;color:#CFE3FA}
+.code{margin:6px 0 0;font-family:var(--code);font-weight:700;font-size:clamp(40px,8vw,84px);letter-spacing:.12em;line-height:1.05;font-variant-numeric:tabular-nums}
+.code span{display:inline-block}
+.code .lu{margin-left:.35em}
+
+/* Aufgaben */
+.aufgabe{background:var(--hell);border-radius:26px;padding:28px 30px;margin-bottom:18px;animation:rein .5s var(--ease) backwards}
+.aufgabe:nth-of-type(2){animation-delay:.08s}
+.aufgabe:nth-of-type(3){animation-delay:.16s}
+.nr{display:inline-block;font-size:15px;font-weight:700;color:var(--blau);margin-bottom:6px}
+.aufgabe h2{margin:0 0 8px;font-size:clamp(24px,3vw,32px);font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.aufgabe p{margin:0;font-size:clamp(18px,2vw,21px)}
+.aufgabe p+p{margin-top:8px}
+.aufgabe b{color:var(--blau)}
+
+/* Stellenwerttabelle */
+.tabwrap{overflow-x:auto;margin-top:22px;border-radius:18px}
+table{border-collapse:separate;border-spacing:6px;width:100%;min-width:520px;table-layout:fixed;background:var(--weiss);border-radius:18px;padding:8px}
+th,td{text-align:center;padding:12px 6px;border-radius:12px;font-variant-numeric:tabular-nums}
+th{font-weight:400;font-size:15px;color:var(--grau);text-align:left;padding-left:12px;white-space:nowrap;width:118px}
+.wert td{font-size:clamp(20px,2.4vw,26px);font-weight:700;background:var(--hell)}
+.bit td{font-family:var(--code);font-size:clamp(28px,3.6vw,40px);font-weight:700;background:var(--hell)}
+.bit td.eins{background:var(--blauT);color:var(--blau)}
+
+@keyframes rein{from{opacity:0;transform:translateY(14px)}}
+@media (max-width:760px){
+  .wrap{padding:32px 16px 56px}
+  .codebox{padding:24px}
+  .aufgabe{padding:22px 20px}
+}
+@media (prefers-reduced-motion:reduce){ .codebox,.aufgabe{animation:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="kicker">Informatik · TÜ</span>
+    <span class="datum" id="datum"></span>
+  </div>
+  <h1>Dein Binärcode</h1>
+
+  <section class="codebox" aria-labelledby="codekick">
+    <div>
+      <div class="codekick" id="codekick">Dein persönlicher Code</div>
+      <p class="code" id="code" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="aufgabe">
+    <span class="nr">Aufgabe 1</span>
+    <h2>Notiere den Code</h2>
+    <p>Notiere deinen Binärcode in deinem <b>Word-Dokument</b>.</p>
+  </section>
+
+  <section class="aufgabe">
+    <span class="nr">Aufgabe 2</span>
+    <h2>Rechne den Binärcode in eine Dezimalzahl um</h2>
+    <p>Gib den Binärcode als <b>Dezimalzahl</b> an. Notiere diese ebenfalls in deinem <b>Word-Dokument</b>.</p>
+
+    <div class="tabwrap">
+      <table aria-label="Stellenwerttafel für deinen Binärcode">
+        <tr class="wert"><th scope="row">Stellenwert</th></tr>
+        <tr class="bit"><th scope="row">Dein Code</th></tr>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var BITS = 8;
+  var heute = new Date();
+  var tag = heute.getFullYear()+"-"+(heute.getMonth()+1)+"-"+heute.getDate();
+  document.getElementById("datum").textContent = heute.toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"});
+
+
+  /* Zufallscode: 8 Bit, mindestens drei Einsen und drei Nullen, Wert zwischen 40 und 250 */
+  function neu(){
+    var z, eins;
+    do{
+      z = 40 + Math.floor(Math.random()*211);
+      eins = z.toString(2).split("").filter(function(c){ return c==="1"; }).length;
+    } while(eins < 3 || eins > BITS-3);
+    return z;
+  }
+  var KEY = "tueBinaer";
+  var zahl = null;
+  try{
+    var g = JSON.parse(localStorage.getItem(KEY));
+    if(g && g.tag===tag && g.zahl>=1 && g.zahl<256) zahl = g.zahl;
+  }catch(e){}
+  if(zahl===null){
+    zahl = neu();
+    try{ localStorage.setItem(KEY, JSON.stringify({tag:tag, zahl:zahl})); }catch(e){}
+  }
+
+  var bin = ("00000000"+zahl.toString(2)).slice(-BITS);
+  /* in Vierergruppen anzeigen, damit man ihn besser abschreiben kann */
+  document.getElementById("code").innerHTML = '<span>'+bin.slice(0,4)+'</span><span class="lu">'+bin.slice(4)+'</span>';
+
+  /* Stellenwerttafel */
+  var wert = document.querySelector(".wert"), bit = document.querySelector(".bit");
+  for(var i=BITS-1;i>=0;i--){
+    var w = document.createElement("td"); w.textContent = Math.pow(2,i); wert.appendChild(w);
+    var b = document.createElement("td"), c = bin.charAt(BITS-1-i); b.textContent = c; if(c==="1") b.className = "eins"; bit.appendChild(b);
+  }
+
+})();
+</script>
+</body>
+</html>
