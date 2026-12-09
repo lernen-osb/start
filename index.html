@@ -230,7 +230,7 @@ footer code{font-family:var(--code);font-size:15px;color:var(--text);background:
    Ein Eintrag sieht so aus:
      { titel: "…", text: "…", datei: "dateiname.html", icon: "schloss", thema: "…" }
    - icon: eines dieser Symbole (Name in Anführungszeichen):
-       schach, schloss, binaer, code, computer, chip, wlan, schild, datenbank,
+       schach, schloss, binaer, code, computer, chip, wlan, schild, datenbank, ordner,
        rechnen, teilen, raster, geometrie, diagramm, buch, spiel, idee, stern, geschenk, datei
      (ein Emoji wie "🎲" geht weiterhin auch)
    - datei: genau so geschrieben wie auf GitHub (Groß-/Kleinschreibung!)
@@ -281,17 +281,20 @@ var FAECHER = {
       { titel: "TÜ – Tägliche Übungen",
         icon:  "binaer",
         tue: [
-          { nr: 1, datei: "tue_01.html" },
-          { nr: 2, datei: "tue_02.html" },
-          { nr: 3, datei: "tue_03.html" },
-          { nr: 4, datei: "tue_04.html" },
-          { nr: 5, datei: "tue_05.html" },
-          { nr: 6, datei: "tue_06.html" },
-          { nr: 7, datei: "tue_07.html" },
-          { nr: 8, datei: "tue_08.html" },
-          { nr: 9, datei: "tue_09.html" },
-          { nr: 10, datei: "tue_10.html" }
-        ] }
+          { nr: 1, datei: "Tue_01.html" },
+          { nr: 2, datei: "Tue_02.html" },
+          { nr: 3, datei: "Tue_03.html" },
+          { nr: 4, datei: "Tue_04.html" },
+          { nr: 5, datei: "Tue_05.html" },
+          { nr: 6, datei: "Tue_06.html" },
+          { nr: 7, datei: "Tue_07.html" },
+          { nr: 8, datei: "Tue_08.html" },
+          { nr: 9, datei: "Tue_09.html" },
+          { nr: 10, datei: "Tue_10.html" }
+        ] },
+      { titel: "Verzeichnisbäume",
+        text:  "Ordner und Dateien als Baum darstellen: Ordnerstruktur, Unterordner und Pfade verstehen.",
+        datei: "7_verzeichnisbaeume.html", icon: "ordner", thema: "Dateiverwaltung" }
     ],
     "Klasse 8": [],
     "Klasse 9": [
@@ -447,6 +450,7 @@ var QR = (function(){
     chip:'<rect x="5" y="5" width="14" height="14" rx="1"/><path d="M9 9h6v6H9z"/><path d="M3 10h2M3 14h2M10 3v2M14 3v2M21 10h-2M21 14h-2M14 21v-2M10 21v-2"/>',
     wlan:'<path d="M12 18h.01"/><path d="M9.2 15.2a4 4 0 0 1 5.6 0"/><path d="M6.3 12.3a8 8 0 0 1 11.4 0"/><path d="M3.5 9.5a12 12 0 0 1 17 0"/>',
     datenbank:'<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
+    ordner:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h3M11 13v-0M11 10v6M11 10h3M11 16h3"/>',
     schild:'<path d="M12 3a12 12 0 0 0 8.5 3A12 12 0 0 1 12 21 12 12 0 0 1 3.5 6 12 12 0 0 0 12 3"/>',
     rechnen:'<rect x="4" y="3" width="16" height="18" rx="2"/><rect x="8" y="7" width="8" height="3" rx="1"/><path d="M8 14v.01M12 14v.01M16 14v.01M8 17v.01M12 17v.01M16 17v.01"/>',
     teilen:'<path d="M5 12h14"/><circle cx="12" cy="6" r="1.2"/><circle cx="12" cy="18" r="1.2"/>',
