@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verzeichnisbaum-Trainer</title>
+<style>
+  :root{--text:#1D1D1F;--grey:#6E6E73;--line:#D2D2D7;--tile:#F0F0F2;--blue:#0071E3;--blue-l:#E8F1FC;--green:#248A3D;--green-l:#E9F5EC;--red:#D70015;--red-l:#FDECEE}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:#fff;font-size:16px}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 28px 40px}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  h1{margin:0;font-size:30px;font-weight:700}
+  .kicker{color:var(--grey);font-size:14px;margin-bottom:4px}
+  .tabs{display:flex;gap:6px;background:var(--tile);padding:4px;border-radius:999px}
+  .tabs button{border:0;background:transparent;padding:8px 16px;border-radius:999px;color:var(--text);font-size:15px}
+  .tabs button.on{background:#fff;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  /* Adresszeile */
+  .addr{margin-top:18px;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;min-height:52px;background:#fff}
+  .addr .lbl{font-size:12px;color:var(--grey);white-space:nowrap}
+  .crumbs{display:flex;align-items:center;flex-wrap:wrap;gap:2px;font-size:17px}
+  .crumbs button{border:0;background:transparent;padding:4px 7px;border-radius:8px;color:var(--text)}
+  .crumbs button:hover{background:var(--tile)}
+  .crumbs .sep{color:#AEAEB2;padding:0 1px}
+  .crumbs .preview{color:var(--blue);font-weight:700}
+  .pathtext{margin:6px 2px 0;font-family:Consolas,"Courier New",monospace;font-size:15px;color:var(--grey);min-height:20px;word-break:break-all}
+  .pathtext b{color:var(--blue)}
+  /* Aufgabe */
+  .task{margin-top:16px;background:var(--tile);border-radius:16px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .task p{margin:0;font-size:17px;line-height:1.45}
+  .task .big{font-family:Consolas,"Courier New",monospace;font-size:20px;font-weight:700;color:var(--blue);word-break:break-all}
+  .score{font-size:14px;color:var(--grey);white-space:nowrap}
+  .score b{color:var(--text);font-size:18px}
+  /* Layout */
+  .grid{display:grid;grid-template-columns:330px 1fr;gap:18px;margin-top:16px;align-items:start}
+  .grid.one{grid-template-columns:1fr}
+  .panel{border-radius:16px;padding:14px 16px}
+  .stack{background:var(--tile);min-height:200px}
+  .stack h3,.treebox h3{margin:0 0 10px;font-size:14px;color:var(--grey);font-weight:400;display:flex;justify-content:space-between;align-items:center}
+  .stack.drop{outline:2.5px dashed var(--blue);outline-offset:-6px}
+  .treebox{border:1.5px solid var(--line);min-height:420px}
+  /* Dateichips */
+  .chip{display:flex;align-items:center;gap:9px;background:#fff;border-radius:10px;padding:7px 10px;margin-bottom:6px;cursor:grab;user-select:none;border:2px solid transparent;font-size:15px}
+  .chip:hover{border-color:#C7C7CC}
+  .chip.armed{border-color:var(--blue);background:var(--blue-l)}
+  .empty{color:var(--grey);font-size:14px;padding:6px 2px}
+  /* Icons */
+  .ficon{flex:0 0 auto;width:30px;height:20px;border-radius:5px;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;letter-spacing:.2px}
+  .folder{flex:0 0 auto;width:22px;height:18px}
+  .drive{flex:0 0 auto;width:22px;height:18px}
+  /* Baum */
+  ul.tree{list-style:none;margin:0;padding:0}
+  ul.tree ul{list-style:none;margin:0 0 0 13px;padding:0 0 0 18px;border-left:1.5px solid #C7C7CC}
+  ul.tree li{position:relative}
+  ul.tree ul>li::before{content:"";position:absolute;left:-18px;top:19px;width:16px;border-top:1.5px solid #C7C7CC}
+  ul.tree ul>li:last-child::after{content:"";position:absolute;left:-20px;top:20px;bottom:0;width:4px;background:#fff}
+  .row{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;margin:1px 0;border-radius:9px;cursor:pointer;border:2px solid transparent;font-size:16px;user-select:none;max-width:100%}
+  .row:hover{background:var(--tile)}
+  .row.sel{background:var(--blue-l);border-color:var(--blue)}
+  .row.drop{background:var(--blue);color:#fff}
+  .row.drop .folder path{fill:#fff}
+  .row.file{cursor:grab}
+  .row.ok{background:var(--green-l);border-color:var(--green)}
+  .row.bad{background:var(--red-l);border-color:var(--red)}
+  .row.target{background:var(--blue);color:#fff}
+  .row .mark{font-weight:700;margin-left:2px}
+  .row.ok .mark{color:var(--green)} .row.bad .mark{color:var(--red)}
+  .row.armTarget{outline:2px dashed var(--blue);outline-offset:1px}
+  .chev{width:16px;text-align:center;color:var(--grey);font-size:12px;flex:0 0 16px}
+  .row input{font:inherit;border:1.5px solid var(--blue);border-radius:6px;padding:2px 6px;width:180px}
+  /* Buttons & Feedback */
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .btn{border:0;border-radius:999px;padding:9px 18px;background:var(--tile);color:var(--text);font-size:15px}
+  .btn:hover{background:#E5E5EA}
+  .btn.blue{background:var(--blue);color:#fff;font-weight:700}
+  .btn.blue:hover{background:#0062C4}
+  .btn:disabled{opacity:.4;cursor:default}
+  .fb{margin-top:14px;border-radius:14px;padding:12px 16px;font-size:15px;line-height:1.5;display:none}
+  .fb.show{display:block}
+  .fb.good{background:var(--green-l);color:#14532d}
+  .fb.bad{background:var(--red-l);color:#7f1020}
+  .fb.info{background:var(--blue-l);color:#0b3a73}
+  .fb ul{margin:6px 0 0;padding-left:20px}
+  .inp{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .inp input{flex:1;min-width:280px;font-family:Consolas,"Courier New",monospace;font-size:18px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px}
+  .inp input:focus{outline:none;border-color:var(--blue)}
+  .help{margin-top:14px;font-size:14px;color:var(--grey);line-height:1.5}
+  .shake{animation:sh .35s}
+  @keyframes sh{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">Informatik · Klasse 7 · Ordnung am Computer</div>
+      <h1>Verzeichnisbaum-Trainer</h1>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-m="sort" class="on">1 Einsortieren</button>
+      <button data-m="find">2 Pfad finden</button>
+      <button data-m="write">3 Pfad schreiben</button>
+      <button data-m="build">4 Eigene Ordner</button>
+    </nav>
+  </header>
+
+  <div class="addr">
+    <span class="lbl">Adresse</span>
+    <div class="crumbs" id="crumbs"></div>
+  </div>
+  <div class="pathtext" id="pathtext"></div>
+
+  <div class="task" id="task"></div>
+
+  <div class="inp" id="inp" style="display:none">
+    <input id="pathIn" placeholder="C:\..." autocomplete="off" spellcheck="false">
+    <button class="btn blue" id="pathCheck">Prüfen</button>
+  </div>
+  <div class="fb" id="fb"></div>
+  <div class="grid" id="grid">
+    <section class="panel stack" id="stack"></section>
+    <section class="panel treebox">
+      <h3><span id="treeTitle">Verzeichnisbaum</span><span class="bar" id="treeTools"></span></h3>
+      <ul class="tree" id="tree"></ul>
+    </section>
+  </div>
+  <div class="help" id="help"></div>
+</div>
+
+<script>
+/* ---------- Daten ---------- */
+const FILES = [
+  'Mathe_Hausaufgaben.docx','Englisch_Vokabeln.xlsx','Geburtstagsfoto_Oma.jpg','Sommerurlaub_Video.mp4',
+  'Deutsch_Aufsatz.docx','Biologie_Notizen.pdf','Lied_FavoriteSong.mp3','Weihnachtsfotos_Familie.jpg',
+  'Rezept_Pfannkuchen.pdf','Klassenausflug_Bericht.docx','Mathe_Formelsammlung.pdf','Englisch_Hörübung.mp3',
+  'Urlaubsreise_Reiseplan.xlsx','Deutsch_Referat.pptx','Familienfeier_Video.mp4'
+];
+// richtige Ordner (erster = Musterlösung)
+const SOL = {
+  'Mathe_Hausaufgaben.docx':['Mathe'],'Englisch_Vokabeln.xlsx':['Englisch'],'Geburtstagsfoto_Oma.jpg':['Fotos'],
+  'Sommerurlaub_Video.mp4':['Videos','Urlaub'],'Deutsch_Aufsatz.docx':['Deutsch'],'Biologie_Notizen.pdf':['Biologie'],
+  'Lied_FavoriteSong.mp3':['Musik'],'Weihnachtsfotos_Familie.jpg':['Fotos'],'Rezept_Pfannkuchen.pdf':['Privat'],
+  'Klassenausflug_Bericht.docx':['Schule'],'Mathe_Formelsammlung.pdf':['Mathe'],'Englisch_Hörübung.mp3':['Englisch'],
+  'Urlaubsreise_Reiseplan.xlsx':['Urlaub'],'Deutsch_Referat.pptx':['Deutsch'],'Familienfeier_Video.mp4':['Videos']
+};
+const SCHOOL = ['Mathe','Englisch','Deutsch','Biologie'], PRIV = ['Fotos','Videos','Musik','Urlaub'];
+const EXT = {docx:['#2B579A','DOCX'],xlsx:['#217346','XLSX'],pptx:['#C43E1C','PPTX'],pdf:['#D70015','PDF'],jpg:['#8944AB','JPG'],mp4:['#1D1D1F','MP4'],mp3:['#FF9500','MP3']};
+const BAD_CHARS = /[\\\/:*?"<>|]/;
+
+let uid = 0;
+const node = (name, type, parent=null) => { const n={id:'n'+(++uid),name,type,parent,children:[],open:true}; if(parent) parent.children.push(n); return n; };
+function baseTree(withSubs){
+  const root=node('C:','drive'); const s=node('Schüler','folder',root);
+  if(withSubs){ const sch=node('Schule','folder',s), pr=node('Privat','folder',s);
+    SCHOOL.forEach(f=>node(f,'folder',sch)); PRIV.forEach(f=>node(f,'folder',pr)); }
+  return root;
+}
+const all = (n,out=[]) => { out.push(n); n.children.forEach(c=>all(c,out)); return out; };
+const byId = id => all(S.root).find(n=>n.id===id) || S.files.find(f=>f.id===id);
+const findFolder = name => all(S.root).find(n=>n.type!=='file' && n.name===name);
+const segs = n => { const a=[]; for(let x=n;x;x=x.parent) a.unshift(x); return a; };
+const pathStr = n => segs(n).map(x=>x.name).join('\\') + (n.type==='drive'?'\\':'');
+const sortKids = n => n.children.sort((a,b)=> (a.type==='file')-(b.type==='file') || a.name.localeCompare(b.name,'de'));
+const ext = name => name.split('.').pop().toLowerCase();
+
+/* ---------- Zustand ---------- */
+const S = { mode:'sort', root:null, files:[], sel:null, armed:null, preview:null, marks:{}, round:0, score:0, target:null, done:[] };
+
+function freshFiles(){ S.files = FILES.map(f=>({id:'f'+(++uid),name:f,type:'file',parent:null,children:[]})); }
+function solutionTree(){
+  S.root=baseTree(true); freshFiles();
+  S.files.forEach(f=>{ const p=findFolder(SOL[f.name][0]); f.parent=p; p.children.push(f); });
+  all(S.root).forEach(sortKids);
+}
+
+/* ---------- Modi ---------- */
+function setMode(m){
+  S.mode=m; S.sel=null; S.armed=null; S.preview=null; S.marks={}; S.round=0; S.score=0; S.done=[];
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  hideFb(); $('inp').style.display = m==='write' ? 'flex':'none';
+  $('grid').classList.toggle('one', m==='find' || m==='write');
+  if(m==='sort'){ S.root=baseTree(true); freshFiles(); S.sel=findFolder('Schüler'); }
+  if(m==='build'){ S.root=baseTree(false); freshFiles(); S.sel=findFolder('Schüler'); }
+  if(m==='find'||m==='write'){ solutionTree(); nextRound(); }
+  render();
+}
+function nextRound(){
+  const pool = all(S.root).filter(n=>n.type!=='drive' && (S.mode==='write' ? n.type==='file' : true) && !S.done.includes(n.name));
+  if(S.round>=8 || !pool.length){ S.target=null; render(); fb('good',`<b>Geschafft!</b> ${S.score} von ${S.round} beim ersten Versuch richtig. <button class="btn blue" onclick="setMode('${S.mode}')">Noch einmal</button>`); return; }
+  // Mischung: Dateien bevorzugen, ab und zu Ordner
+  const files=pool.filter(n=>n.type==='file'), folders=pool.filter(n=>n.type==='folder');
+  const pick = (S.mode==='find' && S.round%3===2 && folders.length) ? folders : (files.length?files:folders);
+  S.target = pick[Math.floor(Math.random()*pick.length)];
+  S.done.push(S.target.name); S.round++; S.firstTry=true; S.sel=null; S.marks={};
+  if(S.mode==='write'){ S.marks[S.target.id]='target'; segs(S.target).forEach(x=>x.open=true); $('pathIn').value=''; setTimeout(()=>$('pathIn').focus(),50); }
+  hideFb(); render();
+}
+
+/* ---------- Rendern ---------- */
+const $ = id => document.getElementById(id);
+function icon(n){
+  if(n.type==='drive') return `<svg class="drive" viewBox="0 0 22 18"><rect x="1" y="4" width="20" height="10" rx="3" fill="#8E8E93"/><circle cx="17" cy="9" r="1.6" fill="#fff"/></svg>`;
+  if(n.type==='folder') return `<svg class="folder" viewBox="0 0 22 18"><path d="M1 4a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2Z" fill="#5AA9F5"/></svg>`;
+  const e=EXT[ext(n.name)]||['#8E8E93',ext(n.name).toUpperCase()];
+  return `<span class="ficon" style="background:${e[0]}">${e[1]}</span>`;
+}
+function render(){
+  renderTask(); renderCrumbs(); renderStack(); renderTree(); renderTools(); renderHelp();
+}
+function renderTask(){
+  const t=$('task');
+  const sc = n=>`<span class="score">Runde <b>${Math.min(S.round,8)}</b> / 8 · beim ersten Versuch richtig: <b>${S.score}</b></span>`;
+  if(S.mode==='sort') t.innerHTML=`<p><b>Sortiere alle Dateien in den Verzeichnisbaum.</b><br>Ziehe eine Datei auf einen Ordner – oder klicke erst die Datei und dann den Ordner.</p><span class="bar"><button class="btn" onclick="setMode('sort')">Neu starten</button><button class="btn blue" onclick="checkSort()">Prüfen</button></span>`;
+  if(S.mode==='find') t.innerHTML = S.target ? `<p>Klicke im Baum auf:<br><span class="big">${pathStr(S.target)}</span></p>${sc()}` : `<p><b>Fertig!</b></p>${sc()}`;
+  if(S.mode==='write') t.innerHTML = S.target ? `<p>Wie lautet der Pfad der <b style="color:var(--blue)">blau markierten</b> Datei?<br>Tippe ihn unten ein.</p>${sc()}` : `<p><b>Fertig!</b></p>${sc()}`;
+  if(S.mode==='build') t.innerHTML=`<p><b>Baue deine eigene Ordnerstruktur.</b><br>Lege Ordner an, gib ihnen sinnvolle Namen und sortiere alle Dateien ein.</p><span class="bar"><button class="btn" onclick="setMode('build')">Neu starten</button><button class="btn blue" onclick="checkBuild()">Prüfen</button></span>`;
+}
+function renderCrumbs(){
+  const n = S.preview?.folder || S.sel;
+  const c=$('crumbs'), pt=$('pathtext');
+  if(S.mode==='write'){ c.innerHTML='<span style="color:var(--grey);font-size:15px">Hier ist die Adresszeile versteckt – du sollst den Pfad selbst herausfinden.</span>'; pt.innerHTML=''; return; }
+  if(!n){ c.innerHTML='<span style="color:var(--grey);font-size:15px">Klicke auf einen Ordner oder eine Datei.</span>'; pt.innerHTML=''; return; }
+  const parts=segs(n);
+  let h=parts.map((x,i)=>`${i?'<span class="sep">›</span>':''}<button data-id="${x.id}">${x.type==='drive'?'Datenträger (C:)':esc(x.name)}</button>`).join('');
+  let txt=esc(pathStr(n));
+  if(S.preview){ h+=`<span class="sep">›</span><span class="preview">${esc(S.preview.file.name)}</span>`; txt=esc(pathStr(n).replace(/\\$/,''))+'\\<b>'+esc(S.preview.file.name)+'</b>'; }
+  c.innerHTML=h; pt.innerHTML=txt;
+  c.querySelectorAll('button').forEach(b=>b.onclick=()=>{ S.sel=byId(b.dataset.id); render(); });
+}
+function renderStack(){
+  const st=$('stack');
+  if(S.mode==='find'||S.mode==='write'){ st.style.display='none'; return; }
+  st.style.display='';
+  const loose=S.files.filter(f=>!f.parent);
+  st.innerHTML=`<h3><span>Dateien zum Einsortieren</span><span>${loose.length} übrig</span></h3>`+
+    (loose.length? loose.map(f=>`<div class="chip ${S.armed===f.id?'armed':''}" draggable="true" data-id="${f.id}">${icon(f)}<span>${esc(f.name)}</span></div>`).join('')
+     : `<div class="empty">Alle Dateien sind einsortiert. Jetzt „Prüfen“ klicken.</div>`);
+  st.querySelectorAll('.chip').forEach(ch=>{
+    ch.onclick=()=>{ S.armed = S.armed===ch.dataset.id?null:ch.dataset.id; render(); };
+    ch.ondragstart=e=>{ e.dataTransfer.setData('text/plain',ch.dataset.id); S.armed=null; };
+    ch.ondragend=()=>{ S.preview=null; renderCrumbs(); };
+  });
+  st.ondragover=e=>{ e.preventDefault(); st.classList.add('drop'); };
+  st.ondragleave=()=>st.classList.remove('drop');
+  st.ondrop=e=>{ e.preventDefault(); st.classList.remove('drop'); unplace(byId(e.dataTransfer.getData('text/plain'))); };
+}
+function renderTree(){
+  const ul=$('tree');
+  const li = n => {
+    const kids=n.children, isF=n.type==='file', cls=['row',isF?'file':''];
+    if(S.sel===n) cls.push('sel');
+    if(S.marks[n.id]) cls.push(S.marks[n.id]);
+    if(S.armed && !isF) cls.push('armTarget');
+    const mk = S.marks[n.id]==='ok'?'<span class="mark">✓</span>':S.marks[n.id]==='bad'?'<span class="mark">✗</span>':'';
+    const chev = !isF && kids.length ? `<span class="chev" data-t="${n.id}">${n.open?'▾':'▸'}</span>` : `<span class="chev"></span>`;
+    const label = n.editing ? `<input data-e="${n.id}" value="${esc(n.name)}">` : `<span>${n.type==='drive'?'Datenträger (C:)':esc(n.name)}</span>`;
+    return `<li><div class="${cls.join(' ')}" data-id="${n.id}" ${isF&&(S.mode==='sort'||S.mode==='build')?'draggable="true"':''}>${chev}${icon(n)}${label}${mk}</div>`+
+      (kids.length && n.open ? `<ul>${kids.map(li).join('')}</ul>` : '')+`</li>`;
+  };
+  ul.innerHTML=li(S.root);
+  ul.querySelectorAll('.chev[data-t]').forEach(c=>c.onclick=e=>{ e.stopPropagation(); const n=byId(c.dataset.t); n.open=!n.open; render(); });
+  ul.querySelectorAll('.row').forEach(r=>{
+    const n=byId(r.dataset.id);
+    r.onclick=()=>rowClick(n,r);
+    r.ondblclick=()=>{ if(S.mode==='build' && n.type==='folder' && n.name!=='Schüler'){ n.editing=true; render(); } };
+    if(n.type==='file'){
+      r.ondragstart=e=>{ e.dataTransfer.setData('text/plain',n.id); };
+      r.ondragend=()=>{ S.preview=null; renderCrumbs(); };
+    } else {
+      r.ondragover=e=>{ e.preventDefault(); r.classList.add('drop'); const f=draggedFile(e); if(!S.preview||S.preview.folder!==n){ S.preview={folder:n,file:f||{name:'…'}}; renderCrumbs(); } };
+      r.ondragleave=()=>{ r.classList.remove('drop'); };
+      r.ondrop=e=>{ e.preventDefault(); S.preview=null; place(byId(e.dataTransfer.getData('text/plain')),n); };
+    }
+  });
+  const inp=ul.querySelector('input[data-e]');
+  if(inp){ inp.focus(); inp.select();
+    const finish=ok=>{ const n=byId(inp.dataset.e); if(!n.editing) return; if(ok){ const v=inp.value.trim();
+        if(!v){ fb('bad','Ein Ordner braucht einen Namen.'); return; }
+        if(BAD_CHARS.test(v)){ fb('bad','Diese Zeichen sind in Namen nicht erlaubt: <b>\\ / : * ? " &lt; &gt; |</b><br>Der Computer braucht z. B. \\ als Trennzeichen im Pfad.'); inp.classList.add('shake'); return; }
+        if(n.parent.children.some(c=>c!==n && c.name.toLowerCase()===v.toLowerCase())){ fb('bad',`In diesem Ordner gibt es schon „${esc(v)}“. Zwei Dinge im selben Ordner dürfen nicht gleich heißen.`); return; }
+        n.name=v; hideFb(); }
+      n.editing=false; sortKids(n.parent); render(); };
+    inp.onkeydown=e=>{ if(e.key==='Enter') finish(true); if(e.key==='Escape') finish(false); };
+    inp.onblur=()=>finish(true);
+  }
+}
+let dragId=null;
+document.addEventListener('dragstart',e=>{ dragId=e.target.dataset?.id||null; });
+const draggedFile = () => dragId ? byId(dragId) : null;
+
+function renderTools(){
+  const t=$('treeTools');
+  if(S.mode!=='build'){ t.innerHTML=''; $('treeTitle').textContent='Verzeichnisbaum'; return; }
+  $('treeTitle').textContent='Dein Verzeichnisbaum';
+  const f=S.sel && S.sel.type==='folder' && S.sel.name!=='Schüler' && S.sel.type!=='drive';
+  t.innerHTML=`<button class="btn" id="tNew">+ Neuer Ordner</button><button class="btn" id="tRen" ${f?'':'disabled'}>Umbenennen</button><button class="btn" id="tDel" ${f?'':'disabled'}>Löschen</button>`;
+  $('tNew').onclick=newFolder; $('tRen').onclick=()=>{ S.sel.editing=true; render(); }; $('tDel').onclick=delFolder;
+}
+function renderHelp(){
+  const h={
+    sort:'Tipp: Ziehst du eine Datei über einen Ordner, siehst du oben, welchen Pfad sie dort bekommt. Klickst du etwas im Baum an, steht oben sein Pfad.',
+    find:'Tipp: Lies den Pfad von links nach rechts. Jedes \\ bedeutet: eine Ebene tiefer.',
+    write:'Schreibweise: Laufwerk, dann alle Ordner, zum Schluss der Dateiname mit Endung – getrennt durch \\ (z. B. C:\\Schüler\\Schule). Der Rückstrich: AltGr + ß.',
+    build:'Neuer Ordner entsteht im markierten Ordner. Umbenennen auch per Doppelklick. Löschst du einen Ordner, kommen seine Dateien zurück in den Stapel.'
+  }; $('help').innerHTML=h[S.mode];
+}
+
+/* ---------- Aktionen ---------- */
+function rowClick(n,r){
+  if(n.editing) return;
+  if(S.mode==='find' && S.target){
+    S.sel=n; renderCrumbs();
+    if(n===S.target){ if(S.firstTry) S.score++; S.marks={[n.id]:'ok'}; renderTree();
+      fb('good',`<b>Richtig!</b> ${esc(pathStr(n))}`); setTimeout(nextRound,1100); }
+    else { S.firstTry=false; S.marks={[n.id]:'bad'}; renderTree(); fb('bad',`Das ist <b>${esc(pathStr(n))}</b>. Vergleiche Stück für Stück mit dem gesuchten Pfad.`); }
+    return;
+  }
+  if(S.armed && n.type!=='file'){ place(byId(S.armed),n); S.armed=null; return; }
+  if(n.type==='file' && (S.mode==='sort'||S.mode==='build')){ S.armed = S.armed===n.id?null:n.id; }
+  S.sel=n; render();
+}
+function place(f,folder){
+  if(!f || f.type!=='file' || !folder || folder.type==='file') return;
+  if(f.parent) f.parent.children=f.parent.children.filter(c=>c!==f);
+  f.parent=folder; folder.children.push(f); folder.open=true; sortKids(folder);
+  delete S.marks[f.id]; S.sel=f; S.armed=null; render();
+}
+function unplace(f){
+  if(!f || f.type!=='file' || !f.parent) return;
+  f.parent.children=f.parent.children.filter(c=>c!==f); f.parent=null; delete S.marks[f.id]; S.sel=null; render();
+}
+function newFolder(){
+  let p=S.sel||findFolder('Schüler'); if(p.type==='file') p=p.parent;
+  let name='Neuer Ordner', i=2; while(p.children.some(c=>c.name===name)) name='Neuer Ordner ('+(i++)+')';
+  const n=node(name,'folder',p); n.editing=true; p.open=true; S.sel=n; sortKids(p); render();
+}
+function delFolder(){
+  const n=S.sel; if(!n||n.type!=='folder'||n.name==='Schüler') return;
+  all(n).filter(x=>x.type==='file').forEach(f=>f.parent=null);
+  n.parent.children=n.parent.children.filter(c=>c!==n); S.sel=n.parent; render();
+}
+
+/* ---------- Prüfen ---------- */
+function hint(f){
+  const p=f.parent; if(!p) return 'noch nicht einsortiert';
+  const ok=SOL[f.name], where=p.name, under=segs(p).map(x=>x.name);
+  const school = SCHOOL.some(s=>ok.includes(s)) || ok.includes('Schule');
+  if(where==='Schüler'||where==='C:') return 'liegt zu weit oben – lege sie tiefer in einen passenden Ordner.';
+  if(school && under.includes('Privat')) return 'ist eine Datei für die Schule.';
+  if(!school && under.includes('Schule')) return 'hat mit der Schule nichts zu tun.';
+  if(f.name==='Klassenausflug_Bericht.docx') return 'gehört zu keinem Fach – lege den Bericht direkt in „Schule“.';
+  if(f.name==='Rezept_Pfannkuchen.pdf') return 'passt in keinen Unterordner – lege das Rezept direkt in „Privat“.';
+  if(f.name==='Urlaubsreise_Reiseplan.xlsx') return 'ist ein Plan für die Reise – welcher Ordner passt?';
+  if(school) return 'schau auf den Anfang des Dateinamens: Welches Fach?';
+  return 'was steckt in der Datei? Schau auf die Endung (.jpg, .mp4, .mp3 …).';
+}
+function checkSort(){
+  S.marks={}; const wrong=[], loose=S.files.filter(f=>!f.parent);
+  S.files.filter(f=>f.parent).forEach(f=>{ const ok=SOL[f.name].includes(f.parent.name); S.marks[f.id]=ok?'ok':'bad'; if(!ok) wrong.push(f); });
+  render();
+  if(!wrong.length && !loose.length){ fb('good',`<b>Alles richtig einsortiert!</b> Klicke auf einzelne Dateien und schau dir oben ihren Pfad an. <button class="btn blue" onclick="setMode('find')">Weiter: Pfad finden</button>`); return; }
+  let h=`<b>${15-wrong.length-loose.length} von 15 richtig.</b>`;
+  if(loose.length) h+=` Noch ${loose.length} ${loose.length===1?'Datei':'Dateien'} im Stapel.`;
+  if(wrong.length) h+='<ul>'+wrong.map(f=>`<li><b>${esc(f.name)}</b>: ${hint(f)}</li>`).join('')+'</ul>';
+  fb('bad',h);
+}
+function norm(s){ return s.trim().replace(/\//g,'\\').replace(/\s*\\\s*/g,'\\').replace(/\\+$/,'').toLowerCase().replace(/ue/g,'ü'); }
+function checkWrite(){
+  if(!S.target) return;
+  const want=pathStr(S.target), got=$('pathIn').value;
+  if(!got.trim()){ fb('info','Tippe zuerst einen Pfad ein.'); return; }
+  const w=norm(want).split('\\'), g=norm(got).split('\\');
+  if(norm(got)===norm(want)){ if(S.firstTry) S.score++; fb('good',`<b>Richtig!</b> <span style="font-family:Consolas,monospace">${esc(want)}</span>`); S.marks[S.target.id]='ok'; renderTree(); setTimeout(nextRound,1400); return; }
+  S.firstTry=false;
+  let msg;
+  if(!/^[a-z]:$/.test(g[0])) msg='Ein Pfad beginnt immer mit dem Laufwerk, hier <b>C:\\</b>';
+  else if(got.includes('>')||got.includes('›')) msg='Im Pfad trennt man die Ordner mit <b>\\</b> (AltGr + ß), nicht mit Pfeilen.';
+  else if(g.length<w.length && w.slice(0,g.length).join()===g.join()) msg='Der Anfang stimmt – aber es fehlt noch etwas am Ende.';
+  else if(g.length===w.length && g[g.length-1]+'.'+ext(want)===w[w.length-1]) msg='Fast! Die <b>Dateiendung</b> fehlt.';
+  else { let i=0; while(i<g.length && g[i]===w[i]) i++;
+    msg = i<g.length ? `Bis hier stimmt es: <b>${esc(want.split('\\').slice(0,i).join('\\'))}\\</b><br>Danach passt <b>${esc(got.replace(/\//g,'\\').split('\\')[i]||'')}</b> nicht. Schau im Baum nach.` : 'Da ist ein Teil zu viel. Vergleiche mit dem Baum.'; }
+  fb('bad',msg); $('pathIn').classList.add('shake'); setTimeout(()=>$('pathIn').classList.remove('shake'),400);
+}
+function checkBuild(){
+  const tips=[], folders=all(S.root).filter(n=>n.type==='folder'), loose=S.files.filter(f=>!f.parent);
+  if(loose.length) tips.push(`Noch ${loose.length} ${loose.length===1?'Datei':'Dateien'} im Stapel.`);
+  const top=findFolder('Schüler').children.filter(c=>c.type==='file');
+  if(top.length) tips.push(`${top.length} ${top.length===1?'Datei liegt':'Dateien liegen'} direkt in „Schüler“. Lege passende Ordner an.`);
+  folders.filter(f=>/^neuer ordner/i.test(f.name)).forEach(f=>tips.push(`„${esc(f.name)}“ ist kein aussagekräftiger Name.`));
+  folders.filter(f=>f.name!=='Schüler' && !all(f).some(x=>x.type==='file')).forEach(f=>tips.push(`Der Ordner „${esc(f.name)}“ ist leer.`));
+  folders.forEach(f=>{ const n=f.children.filter(c=>c.type==='file').length; if(n>5) tips.push(`In „${esc(f.name)}“ liegen ${n} Dateien direkt. Würden Unterordner helfen?`); });
+  if(!folders.some(f=>f.parent && f.parent.name!=='Schüler' && f.parent.type==='folder')) tips.push('Dein Baum hat nur eine Ebene. Probiere Unterordner, z. B. für Fächer.');
+  S.marks={}; render();
+  if(!tips.length) fb('good','<b>Sieht ordentlich aus!</b> Vergleiche deinen Baum mit dem deines Nachbarn: Würde er jede Datei schnell finden? <button class="btn" onclick="showSolution()">Vorschlag zeigen</button>');
+  else fb('info','<b>Das kannst du noch verbessern:</b><ul>'+tips.map(t=>`<li>${t}</li>`).join('')+'</ul>');
+}
+function showSolution(){ setMode('find'); S.target=null; S.round=0; S.marks={}; $('task').innerHTML='<p><b>Ein möglicher Verzeichnisbaum</b> – es gibt auch andere sinnvolle Lösungen.</p><span class="bar"><button class="btn blue" onclick="setMode(\'find\')">Pfad finden starten</button></span>'; hideFb(); }
+
+/* ---------- Hilfen ---------- */
+function fb(kind,html){ const f=$('fb'); f.className='fb show '+kind; f.innerHTML=html; }
+function hideFb(){ $('fb').className='fb'; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$('pathCheck').onclick=checkWrite;
+$('pathIn').onkeydown=e=>{ if(e.key==='Enter') checkWrite(); };
+setMode('sort');
+</script>
+</body>
+</html>
