@@ -66,7 +66,7 @@ html.deko .wrap{padding-left:44px;padding-right:44px}
 
 /* Schaufenster: laufendes Mosaik aller Lernspiele */
 body{overflow-x:clip}
-.schau{--h:340px;position:relative;width:100vw;margin:0 0 40px calc(50% - 50vw);height:var(--h);overflow:hidden;background:#1E4A42}
+.schau{--h:340px;position:relative;width:100%;margin:0 0 28px;height:var(--h);overflow:hidden;background:#1E4A42;border-radius:26px;isolation:isolate}
 .schau[hidden]{display:none}
 .band{display:flex;height:100%;width:max-content;animation:lauf var(--dauer,60s) linear infinite;will-change:transform}
 .schau:hover .band,.schau:focus-within .band,.schau.pause .band{animation-play-state:paused}
@@ -93,11 +93,11 @@ body{overflow-x:clip}
 .kachel.titel{justify-content:center;align-items:flex-start;padding:calc(var(--h)*.09)}
 .kachel.titel .tt{font-size:clamp(26px,calc(var(--h)*.11),42px);font-weight:700;line-height:1.05;letter-spacing:-.02em}
 .kachel.titel .tu{margin-top:10px;font-size:clamp(15px,calc(var(--h)*.05),19px);opacity:.8}
-.pausebtn{position:absolute;top:12px;right:12px;z-index:3;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pausebtn{position:absolute;top:14px;right:14px;z-index:3;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .pausebtn svg{width:14px;height:14px}
 .pausebtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (hover:hover) and (pointer:fine){ .kachel:hover .gross{transform:rotate(-4deg) scale(1.08)} }
-@media (max-width:760px){ .schau{--h:250px;margin-bottom:28px} .kachel .kk{font-size:12px} }
+@media (max-width:760px){ .schau{--h:250px;margin-bottom:18px;border-radius:22px} .kachel .kk{font-size:12px} }
 @media (prefers-reduced-motion:reduce){
   .band{animation:none} .schau{overflow-x:auto} .satz+.satz{display:none} .pausebtn{display:none}
 }
@@ -152,17 +152,6 @@ h2{margin:2px 0 0;font-size:clamp(24px,3vw,32px);font-weight:700}
 .lehrer svg{width:15px;height:15px}
 .lehrer:focus-visible{outline:3px solid var(--blau);outline-offset:3px}
 .lehrer.fehlt{display:none}
-/* TÜ-Karte mit Nummernfeldern */
-.card.gruppe{cursor:default}
-.tuereihe{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.tuefeld{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:96px;padding:10px 6px;border-radius:18px;background:var(--hell);color:var(--text);text-decoration:none;text-align:center;transition:background .2s,color .2s,transform .25s var(--ease)}
-.tuefeld:focus-visible{outline:3px solid var(--blau);outline-offset:3px}
-.tkick{font-size:13px;color:var(--grau)}
-.tnr{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.02em}
-.tthema{font-size:13px;color:var(--grau);line-height:1.2}
-.tuefeld.neu{background:var(--blau);color:#fff}
-.tuefeld.neu .tkick,.tuefeld.neu .tthema{color:#CFE3FA}
-.tuefeld.fehlt{pointer-events:none;opacity:.4}
 .card.fehlt{pointer-events:none}
 .card.fehlt .qrbtn{opacity:.4}
 .card.fehlt .start{background:var(--linie);color:var(--grau)}
@@ -179,9 +168,6 @@ h2{margin:2px 0 0;font-size:clamp(24px,3vw,32px);font-weight:700}
   .card:hover .start{background:#0077ED}
   .qrbtn:hover{background:var(--hell2)}
   .lehrer:hover{background:var(--hell2);color:var(--text)}
-  .card.gruppe:hover{transform:none;box-shadow:none}
-  .tuefeld:hover{transform:translateY(-3px);background:var(--hell2)}
-  .tuefeld.neu:hover{background:#0077ED}
   .hl:hover{transform:translateY(-2px)}
   .hl .qrbtn:hover{background:rgba(255,255,255,.28)}
   .hl:hover .start{background:#F5F5F7}
@@ -209,12 +195,6 @@ footer code{font-family:var(--code);font-size:15px;color:var(--text);background:
   .hlicon svg{width:28px;height:28px}
   .start{flex:1}
   .startbox{flex:1}
-  .card.gruppe{grid-template-columns:auto 1fr auto}
-  .card.gruppe .aktionen{grid-column:auto}
-  .tuereihe{gap:8px}
-  .tuefeld{min-height:64px;border-radius:14px}
-  .tkick{display:none}
-  .tnr{font-size:26px}
 }
 /* QR-Fenster */
 .qrmodal{position:fixed;inset:0;z-index:100;background:rgba(29,29,31,.45);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
@@ -279,9 +259,6 @@ footer code{font-family:var(--code);font-size:15px;color:var(--text);background:
    - datei: genau so geschrieben wie auf GitHub (Groß-/Kleinschreibung!)
    - icon und thema dürfen auch weggelassen werden
    - lehrer: "datei_lul.html" fügt unter „Starten“ einen kleinen Knopf „Lehrerversion“ hinzu (optional)
-   - tue: [ { nr: 1, datei: "Tue_01.html" }, { nr: 2, datei: "Tue_02.html" } ] statt datei
-     macht aus dem Eintrag eine Karte mit Nummernfeldern (z. B. für TÜs). Fehlende Dateien
-     erscheinen blass, die höchste vorhandene Nummer ist blau.
    - mehrere Einträge mit Komma trennen
    - eine neue Klasse anlegen:  "Klasse 6": [],
    Leere Klassen zeigen automatisch „Hier kommt bald etwas“.
@@ -306,13 +283,13 @@ var FAECHER = {
     "Klasse 5": [
       { titel: "Sissa und das Schachbrett",
         text:  "Die Legende vom Reiskorn-Wunsch: Immer wieder verdoppeln und dabei Potenzen entdecken.",
-        datei: "sissa_schachbrett_potenzen.html", icon: "schach", thema: "Potenzen" },
+        datei: "5_sissa_schachbrett_potenzen.html", icon: "schach", thema: "Potenzen" },
       { titel: "Teilbar durch 3, 4 oder 6?",
         text:  "Zufallszahlen prüfen: Quersumme, letzte zwei Ziffern und die Regel für 6.",
-        datei: "Teilbarkeit_3_4_6.html", lehrer: "Teilbarkeit_3_4_6_lul.html", icon: "teilen", thema: "Teilbarkeit" },
+        datei: "5_Teilbarkeit_3_4_6.html", lehrer: "5_Teilbarkeit_3_4_6_lul.html", icon: "teilen", thema: "Teilbarkeit" },
       { titel: "Sieb des Eratosthenes",
         text:  "Schritt für Schritt alle Primzahlen bis 100 finden: Vielfache streichen, Primzahlen einkreisen.",
-        datei: "Sieb_des_Eratosthenes.html", icon: "raster", thema: "Primzahlen" },
+        datei: "5_Sieb_des_Eratosthenes.html", icon: "raster", thema: "Primzahlen" },
       { titel: "Geschenke-Poker",
         text:  "Das weihnachtliche Rechenspiel mit Geschenken, Punkten und einer Portion Glück.",
         datei: "5_geschenke_poker.html", icon: "geschenk", thema: "Weihnachten" }
@@ -320,7 +297,7 @@ var FAECHER = {
     "Sonstiges": [
       { titel: "Tafelfußball",
         text:  "Das Klassenspiel an der Tafel: Aufgaben richtig lösen und den Ball ins gegnerische Tor schießen.",
-        datei: "Tafelfussball.html", icon: "spiel", thema: "Klassenspiel" }
+        datei: "5_Tafelfussball.html", icon: "spiel", thema: "Klassenspiel" }
     ]
   },
 
@@ -656,19 +633,6 @@ var QR = (function(){
             '<span class="anzahl">'+(items.length?zahl(items.length):"")+'</span></div><div class="list">';
     if(!items.length) h += '<div class="leer"><b>Hier kommt bald etwas.</b>Schau später noch einmal vorbei.</div>';
     items.forEach(function(it,i){
-      if(it.tue){
-        h += '<div class="card gruppe" style="animation-delay:'+(i*.07)+'s">'+
-             '<span class="icon" aria-hidden="true">'+symbol(it.icon)+'</span>'+
-             '<span><h3>'+esc(it.titel)+'</h3>'+(it.text?'<p>'+esc(it.text)+'</p>':'')+(it.thema?'<span class="pille">'+esc(it.thema)+'</span>':'')+'</span>'+
-             '<span class="aktionen">'+(it.tue.length?'<button type="button" class="qrbtn" data-i="'+i+'" aria-label="QR-Code für die neueste TÜ zeigen" title="QR-Code der neuesten TÜ">'+QRICON+'</button>':'')+'</span>'+
-             '<div class="tuereihe">';
-        if(!it.tue.length) h += '<div class="hinweis">Hier kommt bald die erste TÜ.</div>';
-        it.tue.forEach(function(t,j){
-          h += '<a class="tuefeld" data-j="'+j+'" href="'+encodeURI(t.datei)+'"><span class="tkick">TÜ</span><span class="tnr">'+esc(t.nr)+'</span>'+(t.thema?'<span class="tthema">'+esc(t.thema)+'</span>':'')+'</a>';
-        });
-        h += '</div></div>';
-        return;
-      }
       h += '<div class="card" style="animation-delay:'+(i*.07)+'s" data-href="'+encodeURI(it.datei)+'">'+
            '<span class="icon" aria-hidden="true">'+symbol(it.icon)+'</span>'+
            '<span><h3>'+esc(it.titel)+'</h3>'+(it.text?'<p>'+esc(it.text)+'</p>':'')+(it.thema?'<span class="pille">'+esc(it.thema)+'</span>':'')+'</span>'+
@@ -683,23 +647,11 @@ var QR = (function(){
     });
     Array.prototype.forEach.call(el.querySelectorAll(".qrbtn"),function(b){
       b.addEventListener("click",function(){
-        var it = items[+b.getAttribute("data-i")];
-        if(it.tue){ var nj = b.closest(".card").getAttribute("data-neu"), t = it.tue[nj!==null ? +nj : 0]; it = {titel:"TÜ "+t.nr+(t.thema?" – "+t.thema:""), datei:t.datei}; }
-        zeigeQR(it, fach, k, b);
+        zeigeQR(items[+b.getAttribute("data-i")], fach, k, b);
       });
     });
     if(merken && history.replaceState) history.replaceState(null,"","#"+slug(fach)+"-"+slug(k));
-    if(online) Array.prototype.forEach.call(el.querySelectorAll(".tuereihe"),function(reihe){
-      var felder = Array.prototype.slice.call(reihe.querySelectorAll(".tuefeld"));
-      Promise.all(felder.map(function(a){
-        return fetch(a.getAttribute("href"),{method:"HEAD",cache:"no-store"}).then(function(r){ return r.ok; }).catch(function(){ return true; });
-      })).then(function(ok){
-        var neu = -1;
-        felder.forEach(function(a,j){ if(ok[j]) neu = j; else { a.classList.add("fehlt"); a.title = "Noch nicht online"; } });
-        if(neu>=0){ felder[neu].classList.add("neu"); reihe.closest(".card").setAttribute("data-neu", neu); }
-      });
-    });
-    if(online) Array.prototype.forEach.call(el.querySelectorAll(".card:not(.gruppe)"),function(c){
+    if(online) Array.prototype.forEach.call(el.querySelectorAll(".card"),function(c){
       fetch(c.getAttribute("data-href"),{method:"HEAD",cache:"no-store"}).then(function(r){
         if(!r.ok){ c.classList.add("fehlt"); c.querySelector(".start").textContent = "Noch nicht online"; }
       }).catch(function(){});
@@ -764,13 +716,12 @@ var QR = (function(){
       Object.keys(FAECHER[fach]).forEach(function(k){
         var n = nr(k), wo = (kurz[fach]||fach)+" · "+(n ? "Klasse "+n : k);
         FAECHER[fach][k].forEach(function(it){
-          if(it.tue) liste.push({titel:it.titel, wo:wo, icon:it.icon, href:"#"+slug(fach)+"-"+slug(k), pruefe:null});
-          else liste.push({titel:it.titel, wo:wo, icon:it.icon, href:encodeURI(it.datei), pruefe:encodeURI(it.datei)});
+          liste.push({titel:it.titel, wo:wo, icon:it.icon, href:encodeURI(it.datei), pruefe:encodeURI(it.datei)});
         });
       });
     });
     function da(e){
-      if(!online || !e.pruefe) return Promise.resolve(true);
+      if(!online) return Promise.resolve(true);
       var t = new Promise(function(r){ setTimeout(function(){ r(true); }, 2500); });
       return Promise.race([t, fetch(e.pruefe,{method:"HEAD",cache:"no-store"}).then(function(r){ return r.ok; }).catch(function(){ return true; })]);
     }
