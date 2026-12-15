@@ -54,7 +54,8 @@
   ul.tree ul{list-style:none;margin:0 0 0 13px;padding:0 0 0 18px;border-left:1.5px solid #C7C7CC}
   ul.tree li{position:relative}
   ul.tree ul>li::before{content:"";position:absolute;left:-18px;top:19px;width:16px;border-top:1.5px solid #C7C7CC}
-  ul.tree ul>li:last-child::after{content:"";position:absolute;left:-20px;top:20px;bottom:0;width:4px;background:#fff}
+  ul.tree ul>li:last-child::after{content:"";position:absolute;left:-20px;top:20px;bottom:0;width:4px;background:var(--mask,#fff)}
+  .fb.info{--mask:var(--blue-l)}
   .row{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;margin:1px 0;border-radius:9px;cursor:pointer;border:2px solid transparent;font-size:16px;user-select:none;max-width:100%}
   .row:hover{background:var(--tile)}
   .row.sel{background:var(--blue-l);border-color:var(--blue)}
@@ -88,6 +89,61 @@
   .help{margin-top:14px;font-size:14px;color:var(--grey);line-height:1.5}
   .shake{animation:sh .35s}
   @keyframes sh{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+  /* Recap-Zoom */
+  .recap{display:none;margin-top:16px}
+  .stage{position:relative;height:min(74vh,720px);min-height:480px;background:#F5F5F7;border:1.5px solid var(--line);border-radius:18px;overflow:hidden}
+  #world{position:absolute;left:0;top:0;width:1200px;height:720px;transform-origin:0 0}
+  .xw{position:absolute;inset:0;border:1px solid #C7C7CC;border-radius:10px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.18);overflow:hidden;font-family:"Segoe UI",Arial,sans-serif;font-size:13px;color:#1D1D1F;display:flex;flex-direction:column}
+  .xt{height:38px;background:#EEF1F5;display:flex;align-items:flex-end;padding:0 0 0 10px;justify-content:space-between}
+  .xtab{background:#fff;border-radius:8px 8px 0 0;padding:8px 14px;display:flex;gap:8px;align-items:center;min-width:200px}
+  .xctl{display:flex;align-self:stretch}.xctl span{width:46px;display:flex;align-items:center;justify-content:center;color:#444;font-size:14px}
+  .xbar{height:46px;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #E5E5EA}
+  .xnav{display:flex;gap:14px;color:#6E6E73;font-size:16px}
+  .xaddr{flex:1;height:32px;border:1px solid #D2D2D7;border-radius:6px;display:flex;align-items:center;gap:6px;padding:0 10px;position:relative}
+  .xaddr .bc{display:flex;gap:6px;align-items:center;transition:opacity .4s}
+  .xaddr .bc i{font-style:normal;color:#8E8E93}
+  .xaddr .tx{position:absolute;left:10px;font-family:"Segoe UI",Arial,sans-serif;opacity:0;transition:opacity .4s}
+  .xaddr.text .bc,.xaddr.text>span:first-child{opacity:0}.xaddr.text .tx{opacity:1}
+  .xsearch{width:220px;height:32px;border:1px solid #D2D2D7;border-radius:6px;display:flex;align-items:center;padding:0 10px;color:#8E8E93}
+  .xcmd{height:40px;display:flex;align-items:center;gap:20px;padding:0 16px;border-bottom:1px solid #E5E5EA;color:#3A3A3C}
+  .xbody{flex:1;display:flex;min-height:0}
+  .xside{width:270px;border-right:1px solid #E5E5EA;padding:10px 6px}
+  .xi{display:flex;align-items:center;gap:7px;padding:4px 8px;border-radius:5px;white-space:nowrap;position:relative}
+  .xi svg{width:17px;height:14px;flex:0 0 auto}
+  .xi.cur{background:#DDE8F7}
+  .xsec{margin-top:8px}
+  .xmain{flex:1;padding:6px 0}
+  .xrow{display:grid;grid-template-columns:330px 150px 200px 90px;align-items:center;padding:6px 16px;border-radius:5px;margin:0 6px}
+  .xrow.head{color:#6E6E73;border-bottom:1px solid #E5E5EA;border-radius:0;margin:0 6px 4px}
+  .xrow .nm{display:flex;align-items:center;gap:8px}
+  .xrow .gr{color:#6E6E73}
+  .xstat{height:28px;border-top:1px solid #E5E5EA;display:flex;align-items:center;padding:0 14px;color:#6E6E73;font-size:12px}
+  .hlx{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px;background:var(--blue-l)!important;transition:outline-color .4s}
+  .xw svg{width:17px;height:14px;flex:0 0 auto}
+  #xp .xi,#xp .xrow:not(.head){cursor:pointer}
+  #xp .xi:hover,#xp .xrow:not(.head):hover{background:#EEF3FB}
+  #xp .xrow.sel{background:#CCE0F7}
+  #xp .xi.drop,#xp .xrow.drop{background:var(--blue);color:#fff}
+  #xp .xrow.cut{opacity:.45}
+  #xp .xrow.ok .nm::after{content:'✓';color:var(--green);font-weight:700;margin-left:6px}
+  #xp .xrow.bad{background:var(--red-l)}#xp .xrow.bad .nm::after{content:'✗';color:var(--red);font-weight:700;margin-left:6px}
+  #xp .xbtn{border:0;background:transparent;font:inherit;color:#3A3A3C;padding:5px 8px;border-radius:5px}#xp .xbtn:hover{background:#EEF1F5}#xp .xbtn:disabled{opacity:.35}
+  #xp .xaddr{cursor:text}
+  #xp .xrow{grid-template-columns:minmax(280px,1.4fr) 140px 250px 100px}
+  .hlt{background:var(--blue)!important;color:#fff!important;border-radius:3px;box-shadow:0 0 0 2px var(--blue)}
+  .card{position:absolute;left:16px;right:16px;bottom:16px;background:rgba(255,255,255,.97);border-radius:16px;box-shadow:0 6px 28px rgba(0,0,0,.14);padding:14px 18px;display:flex;gap:18px;align-items:center}
+  .card .txt{flex:1}
+  .card .k{font-size:13px;color:var(--blue);font-weight:700;margin-bottom:3px}
+  .card h2{margin:0 0 4px;font-size:24px}
+  .card p{margin:0;font-size:16px;line-height:1.45}
+  .card .pth{margin-top:6px;font-family:Consolas,"Courier New",monospace;font-size:19px;font-weight:700}
+  .card .pth span{opacity:0;transition:opacity .4s}
+  .card .pth span.on{opacity:1}
+  .card .ctl{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .dots{display:flex;gap:5px}
+  .dots i{width:8px;height:8px;border-radius:4px;background:#D2D2D7}
+  .dots i.on{background:var(--blue);width:20px}
 </style>
 </head>
 <body>
@@ -98,7 +154,9 @@
       <h1>Verzeichnisbaum-Trainer</h1>
     </div>
     <nav class="tabs" id="tabs">
-      <button data-m="sort" class="on">1 Einsortieren</button>
+      <button data-m="recap" class="on">Recap</button>
+      <button data-m="sort">1 Einsortieren</button>
+      <button data-m="xsort">1b Im Explorer</button>
       <button data-m="find">2 Pfad finden</button>
       <button data-m="write">3 Pfad schreiben</button>
       <button data-m="build">4 Eigene Ordner</button>
@@ -111,6 +169,12 @@
   </div>
   <div class="pathtext" id="pathtext"></div>
 
+  <section class="recap" id="recap">
+    <div class="stage" id="stage"><div id="world"></div>
+      <div class="card"><div class="txt" id="rcTxt"></div>
+        <div class="ctl"><div class="dots" id="rcDots"></div><div class="bar"><button class="btn" id="rcPrev">← Zurück</button><button class="btn blue" id="rcNext">Weiter →</button></div></div></div>
+    </div>
+  </section>
   <div class="task" id="task"></div>
 
   <div class="inp" id="inp" style="display:none">
@@ -118,6 +182,7 @@
     <button class="btn blue" id="pathCheck">Prüfen</button>
   </div>
   <div class="fb" id="fb"></div>
+  <section id="xp" style="display:none;position:relative;height:620px;margin-top:16px"></section>
   <div class="grid" id="grid">
     <section class="panel stack" id="stack"></section>
     <section class="panel treebox">
@@ -144,14 +209,24 @@ const SOL = {
   'Klassenausflug_Bericht.docx':['Schule'],'Mathe_Formelsammlung.pdf':['Mathe'],'Englisch_Hörübung.mp3':['Englisch'],
   'Urlaubsreise_Reiseplan.xlsx':['Urlaub'],'Deutsch_Referat.pptx':['Deutsch'],'Familienfeier_Video.mp4':['Videos']
 };
+const NEWS = ['Löwe_Steckbrief.docx','Löwe_Foto.jpg','Löwe_Gebrüll.mp3','Elefant_Steckbrief.docx','Elefant_Foto.jpg',
+  'Elefant_Video.mp4','Pinguin_Steckbrief.docx','Pinguin_Foto_1.jpg','Pinguin_Foto_2.jpg','Pinguin_Video.mp4',
+  'Wolf_Steckbrief.docx','Wolf_Geheul.mp3','Futterplan_Zoo.xlsx','Präsentation_Tiere.pptx','Quellen_Tiere.pdf'];
+// ein möglicher Vorschlag (nur zum Vergleichen) – nach Tieren sortiert
+const NEWS_SOL = {name:'Tiere',kids:[
+  {name:'Allgemein',files:['Futterplan_Zoo.xlsx','Präsentation_Tiere.pptx','Quellen_Tiere.pdf']},
+  {name:'Elefant',files:['Elefant_Foto.jpg','Elefant_Steckbrief.docx','Elefant_Video.mp4']},
+  {name:'Löwe',files:['Löwe_Foto.jpg','Löwe_Gebrüll.mp3','Löwe_Steckbrief.docx']},
+  {name:'Pinguin',files:['Pinguin_Foto_1.jpg','Pinguin_Foto_2.jpg','Pinguin_Steckbrief.docx','Pinguin_Video.mp4']},
+  {name:'Wolf',files:['Wolf_Geheul.mp3','Wolf_Steckbrief.docx']}]};
 const SCHOOL = ['Mathe','Englisch','Deutsch','Biologie'], PRIV = ['Fotos','Videos','Musik','Urlaub'];
-const EXT = {docx:['#2B579A','DOCX'],xlsx:['#217346','XLSX'],pptx:['#C43E1C','PPTX'],pdf:['#D70015','PDF'],jpg:['#8944AB','JPG'],mp4:['#1D1D1F','MP4'],mp3:['#FF9500','MP3']};
+const EXT = {docx:['#2B579A','DOCX'],xlsx:['#217346','XLSX'],pptx:['#C43E1C','PPTX'],pdf:['#D70015','PDF'],jpg:['#8944AB','JPG'],mp4:['#1D1D1F','MP4'],mp3:['#FF9500','MP3'],png:['#8944AB','PNG']};
 const BAD_CHARS = /[\\\/:*?"<>|]/;
 
 let uid = 0;
 const node = (name, type, parent=null) => { const n={id:'n'+(++uid),name,type,parent,children:[],open:true}; if(parent) parent.children.push(n); return n; };
-function baseTree(withSubs){
-  const root=node('C:','drive'); const s=node('Schüler','folder',root);
+function baseTree(withSubs,top='Schüler'){
+  const root=node('C:','drive'); const s=node(top,'folder',root);
   if(withSubs){ const sch=node('Schule','folder',s), pr=node('Privat','folder',s);
     SCHOOL.forEach(f=>node(f,'folder',sch)); PRIV.forEach(f=>node(f,'folder',pr)); }
   return root;
@@ -167,7 +242,7 @@ const ext = name => name.split('.').pop().toLowerCase();
 /* ---------- Zustand ---------- */
 const S = { mode:'sort', root:null, files:[], sel:null, armed:null, preview:null, marks:{}, round:0, score:0, target:null, done:[] };
 
-function freshFiles(){ S.files = FILES.map(f=>({id:'f'+(++uid),name:f,type:'file',parent:null,children:[]})); }
+function freshFiles(list=FILES){ S.files = list.map(f=>({id:'f'+(++uid),name:f,type:'file',parent:null,children:[]})); }
 function solutionTree(){
   S.root=baseTree(true); freshFiles();
   S.files.forEach(f=>{ const p=findFolder(SOL[f.name][0]); f.parent=p; p.children.push(f); });
@@ -178,10 +253,15 @@ function solutionTree(){
 function setMode(m){
   S.mode=m; S.sel=null; S.armed=null; S.preview=null; S.marks={}; S.round=0; S.score=0; S.done=[];
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
-  hideFb(); $('inp').style.display = m==='write' ? 'flex':'none';
+  hideFb(); $('inp').style.display = m==='write' ? 'flex':'none'; $('xp').style.display='none';
+  const rc=m==='recap'; $('recap').style.display=rc?'block':'none'; document.querySelector('.addr').style.display=rc?'none':''; ['pathtext','task','grid','help'].forEach(id=>$(id).style.display=rc?'none':'');
+  if(rc){ RC.i=0; RC.view=null; S.root=baseTree(true); freshFiles(); render(); rcShow(); return; }
   $('grid').classList.toggle('one', m==='find' || m==='write');
   if(m==='sort'){ S.root=baseTree(true); freshFiles(); S.sel=findFolder('Schüler'); }
-  if(m==='build'){ S.root=baseTree(false); freshFiles(); S.sel=findFolder('Schüler'); }
+  const xs=m==='xsort'; $('xp').style.display=xs?'block':'none'; if(xs){ document.querySelector('.addr').style.display='none'; $('pathtext').style.display='none'; $('grid').style.display='none'; }
+  if(xs){ S.root=baseTree(true); const dl=node('Downloads','folder',findFolder('Schüler')); sortKids(dl.parent); freshFiles();
+    S.files.forEach(f=>{ f.parent=dl; dl.children.push(f); }); sortKids(dl); X.cwd=dl; X.sel=null; X.clip=null; X.hist=[]; X.text=false; }
+  if(m==='build'){ S.root=baseTree(false,'Tiere'); freshFiles(NEWS); S.sel=findFolder('Tiere'); }
   if(m==='find'||m==='write'){ solutionTree(); nextRound(); }
   render();
 }
@@ -206,19 +286,21 @@ function icon(n){
   return `<span class="ficon" style="background:${e[0]}">${e[1]}</span>`;
 }
 function render(){
-  renderTask(); renderCrumbs(); renderStack(); renderTree(); renderTools(); renderHelp();
+  renderTask(); renderCrumbs(); renderStack(); renderTree(); renderTools(); renderHelp(); if(S.mode==='xsort') renderX();
 }
 function renderTask(){
   const t=$('task');
+  if(S.mode==='xsort') t.innerHTML=`<p><b>Deine Dateien liegen alle im Ordner „Downloads“. Räume sie auf!</b><br>Ziehe jede Datei auf den passenden Ordner – links im Baum oder rechts in der Liste. Oder: Datei anklicken, <b>Strg + X</b>, Ordner öffnen, <b>Strg + V</b>.</p><span class="bar"><button class="btn" onclick="setMode('xsort')">Neu starten</button><button class="btn blue" onclick="checkX()">Prüfen</button></span>`;
   const sc = n=>`<span class="score">Runde <b>${Math.min(S.round,8)}</b> / 8 · beim ersten Versuch richtig: <b>${S.score}</b></span>`;
   if(S.mode==='sort') t.innerHTML=`<p><b>Sortiere alle Dateien in den Verzeichnisbaum.</b><br>Ziehe eine Datei auf einen Ordner – oder klicke erst die Datei und dann den Ordner.</p><span class="bar"><button class="btn" onclick="setMode('sort')">Neu starten</button><button class="btn blue" onclick="checkSort()">Prüfen</button></span>`;
   if(S.mode==='find') t.innerHTML = S.target ? `<p>Klicke im Baum auf:<br><span class="big">${pathStr(S.target)}</span></p>${sc()}` : `<p><b>Fertig!</b></p>${sc()}`;
   if(S.mode==='write') t.innerHTML = S.target ? `<p>Wie lautet der Pfad der <b style="color:var(--blue)">blau markierten</b> Datei?<br>Tippe ihn unten ein.</p>${sc()}` : `<p><b>Fertig!</b></p>${sc()}`;
-  if(S.mode==='build') t.innerHTML=`<p><b>Baue deine eigene Ordnerstruktur.</b><br>Lege Ordner an, gib ihnen sinnvolle Namen und sortiere alle Dateien ein.</p><span class="bar"><button class="btn" onclick="setMode('build')">Neu starten</button><button class="btn blue" onclick="checkBuild()">Prüfen</button></span>`;
+  if(S.mode==='build') t.innerHTML=`<p><b>Neues Thema: dein Tier-Referat.</b><br>Baue selbst eine Ordnerstruktur: Ordner anlegen, sinnvoll benennen, alle Dateien einsortieren.</p><span class="bar"><button class="btn" onclick="setMode('build')">Neu starten</button><button class="btn blue" onclick="checkBuild()">Prüfen</button></span>`;
 }
 function renderCrumbs(){
   const n = S.preview?.folder || S.sel;
   const c=$('crumbs'), pt=$('pathtext');
+  if(S.mode==='recap'||S.mode==='xsort') return;
   if(S.mode==='write'){ c.innerHTML='<span style="color:var(--grey);font-size:15px">Hier ist die Adresszeile versteckt – du sollst den Pfad selbst herausfinden.</span>'; pt.innerHTML=''; return; }
   if(!n){ c.innerHTML='<span style="color:var(--grey);font-size:15px">Klicke auf einen Ordner oder eine Datei.</span>'; pt.innerHTML=''; return; }
   const parts=segs(n);
@@ -263,7 +345,7 @@ function renderTree(){
   ul.querySelectorAll('.row').forEach(r=>{
     const n=byId(r.dataset.id);
     r.onclick=()=>rowClick(n,r);
-    r.ondblclick=()=>{ if(S.mode==='build' && n.type==='folder' && n.name!=='Schüler'){ n.editing=true; render(); } };
+    r.ondblclick=()=>{ if(S.mode==='build' && n.type==='folder' && n.parent.type!=='drive'){ n.editing=true; render(); } };
     if(n.type==='file'){
       r.ondragstart=e=>{ e.dataTransfer.setData('text/plain',n.id); };
       r.ondragend=()=>{ S.preview=null; renderCrumbs(); };
@@ -293,7 +375,7 @@ function renderTools(){
   const t=$('treeTools');
   if(S.mode!=='build'){ t.innerHTML=''; $('treeTitle').textContent='Verzeichnisbaum'; return; }
   $('treeTitle').textContent='Dein Verzeichnisbaum';
-  const f=S.sel && S.sel.type==='folder' && S.sel.name!=='Schüler' && S.sel.type!=='drive';
+  const f=S.sel && S.sel.type==='folder' && S.sel.parent.type!=='drive';
   t.innerHTML=`<button class="btn" id="tNew">+ Neuer Ordner</button><button class="btn" id="tRen" ${f?'':'disabled'}>Umbenennen</button><button class="btn" id="tDel" ${f?'':'disabled'}>Löschen</button>`;
   $('tNew').onclick=newFolder; $('tRen').onclick=()=>{ S.sel.editing=true; render(); }; $('tDel').onclick=delFolder;
 }
@@ -302,7 +384,8 @@ function renderHelp(){
     sort:'Tipp: Ziehst du eine Datei über einen Ordner, siehst du oben, welchen Pfad sie dort bekommt. Klickst du etwas im Baum an, steht oben sein Pfad.',
     find:'Tipp: Lies den Pfad von links nach rechts. Jedes \\ bedeutet: eine Ebene tiefer.',
     write:'Schreibweise: Laufwerk, dann alle Ordner, zum Schluss der Dateiname mit Endung – getrennt durch \\ (z. B. C:\\Schüler\\Schule). Der Rückstrich: AltGr + ß.',
-    build:'Neuer Ordner entsteht im markierten Ordner. Umbenennen auch per Doppelklick. Löschst du einen Ordner, kommen seine Dateien zurück in den Stapel.'
+    xsort:'Doppelklick auf einen Ordner öffnet ihn. ↑ geht eine Ebene nach oben. Klickst du in die Adresszeile, siehst du den Pfad als Text.',
+    build:'Für ein Referat über Tiere hast du viele Dateien gesammelt. Neuer Ordner entsteht im markierten Ordner. Umbenennen auch per Doppelklick. Löschst du einen Ordner, kommen seine Dateien zurück in den Stapel.'
   }; $('help').innerHTML=h[S.mode];
 }
 
@@ -331,12 +414,12 @@ function unplace(f){
   f.parent.children=f.parent.children.filter(c=>c!==f); f.parent=null; delete S.marks[f.id]; S.sel=null; render();
 }
 function newFolder(){
-  let p=S.sel||findFolder('Schüler'); if(p.type==='file') p=p.parent;
+  let p=S.sel||S.root.children[0]; if(p.type==='drive') p=p.children[0]; if(p.type==='file') p=p.parent;
   let name='Neuer Ordner', i=2; while(p.children.some(c=>c.name===name)) name='Neuer Ordner ('+(i++)+')';
   const n=node(name,'folder',p); n.editing=true; p.open=true; S.sel=n; sortKids(p); render();
 }
 function delFolder(){
-  const n=S.sel; if(!n||n.type!=='folder'||n.name==='Schüler') return;
+  const n=S.sel; if(!n||n.type!=='folder'||n.parent.type==='drive') return;
   all(n).filter(x=>x.type==='file').forEach(f=>f.parent=null);
   n.parent.children=n.parent.children.filter(c=>c!==n); S.sel=n.parent; render();
 }
@@ -346,6 +429,7 @@ function hint(f){
   const p=f.parent; if(!p) return 'noch nicht einsortiert';
   const ok=SOL[f.name], where=p.name, under=segs(p).map(x=>x.name);
   const school = SCHOOL.some(s=>ok.includes(s)) || ok.includes('Schule');
+  if(where==='Downloads') return 'liegt noch in Downloads.';
   if(where==='Schüler'||where==='C:') return 'liegt zu weit oben – lege sie tiefer in einen passenden Ordner.';
   if(school && under.includes('Privat')) return 'ist eine Datei für die Schule.';
   if(!school && under.includes('Schule')) return 'hat mit der Schule nichts zu tun.';
@@ -385,27 +469,197 @@ function checkWrite(){
 function checkBuild(){
   const tips=[], folders=all(S.root).filter(n=>n.type==='folder'), loose=S.files.filter(f=>!f.parent);
   if(loose.length) tips.push(`Noch ${loose.length} ${loose.length===1?'Datei':'Dateien'} im Stapel.`);
-  const top=findFolder('Schüler').children.filter(c=>c.type==='file');
-  if(top.length) tips.push(`${top.length} ${top.length===1?'Datei liegt':'Dateien liegen'} direkt in „Schüler“. Lege passende Ordner an.`);
+  const TOP=S.root.children[0], top=TOP.children.filter(c=>c.type==='file');
+  if(top.length) tips.push(`${top.length} ${top.length===1?'Datei liegt':'Dateien liegen'} direkt in „${TOP.name}“. Lege passende Ordner an.`);
   folders.filter(f=>/^neuer ordner/i.test(f.name)).forEach(f=>tips.push(`„${esc(f.name)}“ ist kein aussagekräftiger Name.`));
-  folders.filter(f=>f.name!=='Schüler' && !all(f).some(x=>x.type==='file')).forEach(f=>tips.push(`Der Ordner „${esc(f.name)}“ ist leer.`));
+  folders.filter(f=>f!==TOP && !all(f).some(x=>x.type==='file')).forEach(f=>tips.push(`Der Ordner „${esc(f.name)}“ ist leer.`));
   folders.forEach(f=>{ const n=f.children.filter(c=>c.type==='file').length; if(n>5) tips.push(`In „${esc(f.name)}“ liegen ${n} Dateien direkt. Würden Unterordner helfen?`); });
-  if(!folders.some(f=>f.parent && f.parent.name!=='Schüler' && f.parent.type==='folder')) tips.push('Dein Baum hat nur eine Ebene. Probiere Unterordner, z. B. für Fächer.');
+  if(!folders.some(f=>f.parent && f.parent!==TOP && f.parent.type==='folder')) tips.push('Dein Baum hat nur eine Ebene. Probiere Unterordner, z. B. für jedes Tier.');
   S.marks={}; render();
-  if(!tips.length) fb('good','<b>Sieht ordentlich aus!</b> Vergleiche deinen Baum mit dem deines Nachbarn: Würde er jede Datei schnell finden? <button class="btn" onclick="showSolution()">Vorschlag zeigen</button>');
+  if(!tips.length) fb('good','<b>Sieht ordentlich aus!</b> Vergleiche deinen Baum mit dem deines Nachbarn: Würde er jede Datei schnell finden? ');
   else fb('info','<b>Das kannst du noch verbessern:</b><ul>'+tips.map(t=>`<li>${t}</li>`).join('')+'</ul>');
+  if(!loose.length) $('fb').insertAdjacentHTML('beforeend',' <button class="btn" style="margin-top:8px" onclick="showSolution()">Einen Vorschlag ansehen</button>');
 }
-function showSolution(){ setMode('find'); S.target=null; S.round=0; S.marks={}; $('task').innerHTML='<p><b>Ein möglicher Verzeichnisbaum</b> – es gibt auch andere sinnvolle Lösungen.</p><span class="bar"><button class="btn blue" onclick="setMode(\'find\')">Pfad finden starten</button></span>'; hideFb(); }
+function showSolution(){
+  const li=(f,isFile)=>isFile?`<li><div class="row file">${icon({type:'file',name:f})}<span>${esc(f)}</span></div></li>`
+    :`<li><div class="row">${icon({type:'folder'})}<span>${esc(f.name)}</span></div><ul>${(f.kids||[]).map(k=>li(k)).join('')}${(f.files||[]).map(x=>li(x,true)).join('')}</ul></li>`;
+  fb('info','<b>Ein möglicher Verzeichnisbaum</b> – es gibt auch andere sinnvolle Lösungen. Man könnte auch nach Dateityp sortieren (Bilder, Videos, Texte …). Was ist bei dir anders, was ist besser?<ul class="tree" style="margin-top:10px;padding:0">'+
+    `<li><div class="row">${icon({type:'drive'})}<span>Datenträger (C:)</span></div><ul>${li(NEWS_SOL)}</ul></li></ul>`);
+  $('fb').querySelectorAll('ul.tree ul>li:last-child').forEach(x=>x.style.setProperty('--m','1'));
+}
 
 /* ---------- Hilfen ---------- */
 function fb(kind,html){ const f=$('fb'); f.className='fb show '+kind; f.innerHTML=html; }
 function hideFb(){ $('fb').className='fb'; }
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
+
+/* ---------- 1b: Einsortieren im Explorer ---------- */
+const X={cwd:null,sel:null,clip:null,hist:[],text:false};
+const TYP={docx:'Microsoft Word-Dokument',xlsx:'Microsoft Excel-Arbeitsblatt',pptx:'Microsoft PowerPoint-Präsentation',pdf:'PDF-Dokument',jpg:'JPG-Datei',png:'PNG-Datei',mp3:'MP3-Audiodatei',mp4:'MP4-Video'};
+const size=n=>{ let h=0; for(const c of n) h=(h*31+c.charCodeAt(0))%997; const e=ext(n); const base={mp4:40000,mp3:3000,jpg:2400,png:900,pptx:1800,pdf:300,docx:20,xlsx:15}[e]||50; return Math.round(base*(0.5+h/997)).toLocaleString('de-DE')+' KB'; };
+function xOpen(f){ if(!f||f.type==='file'||f===X.cwd) return; X.hist.push(X.cwd); X.cwd=f; X.sel=null; X.text=false; renderX(); }
+function xMove(f,folder){ if(!f||f.type!=='file'||!folder||folder.type==='file'||f.parent===folder) return;
+  f.parent.children=f.parent.children.filter(c=>c!==f); f.parent=folder; folder.children.push(f); sortKids(folder); delete S.marks[f.id];
+  if(X.clip===f) X.clip=null; if(X.sel===f) X.sel=null; renderX(); }
+function renderX(){
+  const c=X.cwd, xp=$('xp');
+  const side=n=>{ if(n.type==='file') return ''; const d=segs(n).length-1;
+    return `<div class="xi ${n===c?'cur':''}" data-id="${n.id}" style="padding-left:${8+(d+1)*16}px">${n.type==='drive'?DSV:FSV}${n.type==='drive'?'Datenträger (C:)':esc(n.name)}</div>`+n.children.filter(k=>k.type!=='file').map(side).join(''); };
+  const kids=c.children;
+  const rows=kids.map(k=>k.type==='file'
+    ? `<div class="xrow ${X.sel===k?'sel':''} ${X.clip===k?'cut':''} ${S.marks[k.id]||''}" data-id="${k.id}" draggable="true"><span class="nm">${fico(k.name)}${esc(k.name)}</span><span class="gr">08.12.2026</span><span class="gr">${TYP[ext(k.name)]||''}</span><span class="gr">${size(k.name)}</span></div>`
+    : `<div class="xrow ${X.sel===k?'sel':''}" data-id="${k.id}"><span class="nm"><span style="display:flex">${FSV}</span>${esc(k.name)}</span><span class="gr">01.12.2026</span><span class="gr">Dateiordner</span><span class="gr"></span></div>`).join('');
+  const bc=segs(c).map(x=>`<i>›</i><span data-id="${x.id}" style="cursor:pointer">${x.type==='drive'?'Datenträger (C:)':esc(x.name)}</span>`).join('');
+  const nm=c.type==='drive'?'Datenträger (C:)':esc(c.name);
+  xp.innerHTML=`<div class="xw" style="font-size:14px">
+    <div class="xt"><div class="xtab">${FSV}<b style="font-weight:600">${nm}</b><span style="margin-left:auto;color:#8E8E93">×</span></div><div class="xctl"><span>–</span><span>□</span><span>×</span></div></div>
+    <div class="xbar"><div class="xnav"><button class="xbtn" id="xBack" ${X.hist.length?'':'disabled'} title="Zurück">←</button><button class="xbtn" id="xUp" ${c.parent?'':'disabled'} title="Eine Ebene nach oben">↑</button></div>
+      <div class="xaddr ${X.text?'text':''}" id="xAddr"><span style="display:flex">${FSV}</span><div class="bc"><i>›</i>Dieser PC${bc}</div><div class="tx">${esc(pathStr(c))}</div></div>
+      <div class="xsearch">${nm} durchsuchen</div></div>
+    <div class="xcmd"><button class="xbtn" id="xCut" ${X.sel&&X.sel.type==='file'?'':'disabled'}>✂ Ausschneiden</button><button class="xbtn" id="xPaste" ${X.clip?'':'disabled'}>📋 Einfügen</button>${X.clip?`<span style="color:#6E6E73">Ausgeschnitten: ${esc(X.clip.name)}</span>`:''}</div>
+    <div class="xbody"><div class="xside" style="overflow:auto"><div class="xi">${PSV}Dieser PC</div>${side(S.root)}</div>
+      <div class="xmain" style="overflow:auto"><div class="xrow head"><span>Name</span><span>Änderungsdatum</span><span>Typ</span><span>Größe</span></div>${rows||'<div style="padding:30px;color:#8E8E93;text-align:center">Dieser Ordner ist leer.</div>'}</div></div>
+    <div class="xstat">${kids.length} ${kids.length===1?'Element':'Elemente'}${X.sel?' &nbsp;|&nbsp; 1 Element ausgewählt':''}</div></div>`;
+  $('xBack').onclick=()=>{ const p=X.hist.pop(); if(p){ X.cwd=p; X.sel=null; X.text=false; renderX(); } };
+  $('xUp').onclick=()=>xOpen(c.parent);
+  $('xAddr').onclick=e=>{ const id=e.target.dataset&&e.target.dataset.id; if(id&&!X.text){ xOpen(byId(id)); return; } X.text=!X.text; renderX(); };
+  $('xCut').onclick=()=>{ X.clip=X.sel; renderX(); };
+  $('xPaste').onclick=()=>xMove(X.clip,X.cwd);
+  const dropT=(el,folder)=>{ el.ondragover=e=>{ e.preventDefault(); el.classList.add('drop'); }; el.ondragleave=()=>el.classList.remove('drop');
+    el.ondrop=e=>{ e.preventDefault(); el.classList.remove('drop'); xMove(byId(e.dataTransfer.getData('text/plain')),folder); }; };
+  xp.querySelectorAll('.xside .xi[data-id]').forEach(el=>{ const n=byId(el.dataset.id); el.onclick=()=>xOpen(n); dropT(el,n); });
+  xp.querySelectorAll('.xmain .xrow[data-id]').forEach(el=>{ const n=byId(el.dataset.id);
+    el.onclick=()=>{ X.sel=n; renderX(); if(S.marks[n.id]==='bad') fb('bad',`<b>${esc(n.name)}</b>: ${hint(n)}`); };
+    if(n.type==='file') el.ondragstart=e=>e.dataTransfer.setData('text/plain',n.id);
+    else { el.ondblclick=()=>xOpen(n); dropT(el,n); } });
+}
+document.addEventListener('keydown',e=>{ if(S.mode!=='xsort'||e.target.tagName==='INPUT') return;
+  const k=e.key.toLowerCase();
+  if((e.ctrlKey||e.metaKey)&&k==='x'&&X.sel&&X.sel.type==='file'){ e.preventDefault(); X.clip=X.sel; renderX(); }
+  if((e.ctrlKey||e.metaKey)&&k==='v'&&X.clip){ e.preventDefault(); xMove(X.clip,X.cwd); }
+  if(e.key==='Enter'&&X.sel&&X.sel.type!=='file') xOpen(X.sel);
+  if(e.key==='Backspace'&&X.cwd.parent){ e.preventDefault(); xOpen(X.cwd.parent); } });
+function checkX(){
+  S.marks={}; const wrong=[], loose=S.files.filter(f=>f.parent.name==='Downloads');
+  S.files.filter(f=>f.parent.name!=='Downloads').forEach(f=>{ const ok=SOL[f.name].includes(f.parent.name); S.marks[f.id]=ok?'ok':'bad'; if(!ok) wrong.push(f); });
+  renderX();
+  if(!wrong.length && !loose.length){ fb('good',`<b>Alles aufgeräumt!</b> „Downloads“ ist leer und jede Datei liegt am richtigen Ort. <button class="btn blue" onclick="setMode('find')">Weiter: Pfad finden</button>`); return; }
+  let h=`<b>${15-wrong.length-loose.length} von 15 richtig.</b>`;
+  if(loose.length) h+=` Noch ${loose.length} ${loose.length===1?'Datei':'Dateien'} in „Downloads“.`;
+  if(wrong.length) h+='<ul>'+wrong.map(f=>`<li><b>${esc(f.name)}</b> (in ${esc(f.parent.name)}): ${hint(f)}</li>`).join('')+'</ul>';
+  fb('bad',h);
+}
+/* ---------- Recap: Explorer mit Zoom ---------- */
+const FSV='<svg viewBox="0 0 22 18"><path d="M1 4a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2Z" fill="#F2C55C"/></svg>';
+const DSV='<svg viewBox="0 0 22 18"><rect x="1" y="4" width="20" height="10" rx="3" fill="#8E8E93"/><circle cx="17" cy="9" r="1.6" fill="#fff"/></svg>';
+const USV='<svg viewBox="0 0 22 18"><rect x="2" y="6" width="14" height="7" rx="2" fill="#8E8E93"/><rect x="16" y="7.5" width="4" height="4" fill="#AEAEB2"/></svg>';
+const PSV='<svg viewBox="0 0 22 18"><rect x="2" y="2" width="18" height="11" rx="2" fill="#5AA9F5"/><rect x="7" y="14" width="8" height="2" fill="#8E8E93"/></svg>';
+const SSV='<svg viewBox="0 0 22 18"><path d="M11 2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L11 15.3 5.8 18l1-5.8L2.6 8.1l5.8-.8Z" fill="#F2C55C"/></svg>';
+const fico=n=>{ const e=ext(n), c=(EXT[e]||['#8E8E93'])[0]; return `<span class="ficon" style="background:${c};width:30px;height:17px;font-size:9px">${e.toUpperCase()}</span>`; };
+function frow(id,name,date,typ,size){ const e=ext(name), base=name.slice(0,name.lastIndexOf('.'));
+  return `<div class="xrow" id="${id}"><span class="nm">${fico(name)}<span><span id="${id}-n">${esc(base)}</span><span id="${id}-e">.${e}</span></span></span><span class="gr">${date}</span><span class="gr" id="${id}-t">${typ}</span><span class="gr">${size}</span></div>`; }
+function buildWorld(){
+  const ind=(n)=>`style="padding-left:${8+n*16}px"`;
+  $('world').innerHTML=`<div class="xw">
+    <div class="xt"><div class="xtab">${FSV}<b style="font-weight:600">Mathe</b><span style="margin-left:auto;color:#8E8E93">×</span></div><div class="xctl"><span>–</span><span>□</span><span>×</span></div></div>
+    <div class="xbar"><div class="xnav"><span>←</span><span>→</span><span>↑</span><span>↻</span></div>
+      <div class="xaddr" id="x-addr"><span style="display:flex">${FSV}</span><div class="bc"><i>›</i>Dieser PC<i>›</i>Datenträger (C:)<i>›</i>Schüler<i>›</i>Schule<i>›</i>Mathe</div><div class="tx" id="x-addrtx">C:\\Schüler\\Schule\\Mathe</div></div>
+      <div class="xsearch">Mathe durchsuchen</div></div>
+    <div class="xcmd"><span>＋ Neu ▾</span><span>✂</span><span>⧉</span><span>📋</span><span>Sortieren ▾</span><span>Anzeigen ▾</span></div>
+    <div class="xbody">
+      <div class="xside">
+        <div class="xi">${SSV}Schnellzugriff</div>
+        <div class="xi" ${ind(1)}>${FSV}Desktop</div><div class="xi" ${ind(1)}>${FSV}Downloads</div>
+        <div class="xsec" id="x-pc">
+          <div class="xi">${PSV}Dieser PC</div>
+          <div class="xi" id="x-dc" ${ind(1)}>${DSV}Datenträger (C:)</div>
+          <div id="x-tree">
+            <div class="xi" ${ind(2)}>${FSV}Programme</div>
+            <div class="xi" ${ind(2)}>${FSV}Schüler</div>
+            <div class="xi" ${ind(3)}>${FSV}Privat</div>
+            <div class="xi" ${ind(3)}>${FSV}Schule</div>
+            <div class="xi" ${ind(4)}>${FSV}Deutsch</div>
+            <div class="xi" ${ind(4)}>${FSV}Englisch</div>
+            <div class="xi cur" ${ind(4)}>${FSV}Mathe</div>
+            <div class="xi" ${ind(5)}>${FSV}Klassenarbeiten</div>
+          </div>
+          <div class="xi" id="x-de" ${ind(1)}>${USV}USB-Stick (E:)</div>
+        </div>
+      </div>
+      <div class="xmain" id="x-main">
+        <div class="xrow head"><span>Name</span><span>Änderungsdatum</span><span>Typ</span><span>Größe</span></div>
+        <div class="xrow" id="x-r0"><span class="nm"><span style="display:flex">${FSV}</span>Klassenarbeiten</span><span class="gr">02.12.2026</span><span class="gr">Dateiordner</span><span class="gr"></span></div>
+        ${frow('x-r1','Mathe_Formelsammlung.pdf','14.11.2026','PDF-Dokument','220 KB')}
+        ${frow('x-r2','Mathe_Hausaufgaben.docx','08.12.2026','Microsoft Word-Dokument','18 KB')}
+        ${frow('x-r3','Mathe_Wochenplan.xlsx','07.12.2026','Microsoft Excel-Arbeitsblatt','12 KB')}
+      </div>
+    </div>
+    <div class="xstat">4 Elemente</div></div>`;
+}
+const RC_STEPS=[
+  {t:null,k:'Recap',h:'Der Explorer',p:'Mit dem Explorer verwaltest du deine Dateien. Wir schauen uns die wichtigsten Teile genauer an.'},
+  {t:'x-pc',pad:.85,hl:['x-dc','x-de'],k:'Begriff',h:'Datenträger',p:'Auf einem Datenträger werden Daten dauerhaft gespeichert. Jeder hat einen Buchstaben: <b>C:</b> ist meist die Festplatte, <b>E:</b> hier ein USB-Stick.'},
+  {t:'x-tree',pad:.8,hl:['x-tree'],k:'Begriff',h:'Ordner und Verzeichnisbaum',p:'Links siehst du die Ordner als <b>Verzeichnisbaum</b>. Jede Einrückung bedeutet: Dieser Ordner liegt <b>in</b> dem Ordner darüber – ein Unterordner.'},
+  {t:'x-r0',pad:.9,hl:['x-r0'],k:'Begriff',h:'Ordner',p:'Ein Ordner ist ein Behälter. Er kann Dateien und weitere Ordner enthalten. Typ: <b>Dateiordner</b>.'},
+  {t:'x-r2',pad:.9,hl:['x-r2'],k:'Begriff',h:'Datei',p:'In einer Datei steckt der eigentliche Inhalt: ein Text, ein Bild, ein Lied … Jede Datei liegt in einem Ordner.'},
+  {t:'x-r2-n',pad:.5,tx:['x-r2-n'],k:'Begriff',h:'Dateiname',p:'Der Name verrät, <b>was</b> in der Datei steckt. Gut: „Mathe_Hausaufgaben“. Schlecht: „neu1“ oder „asdf“.'},
+  {t:'x-r2',pad:.9,tx:['x-r2-e','x-r2-t'],k:'Begriff',h:'Dateityp',p:'Die <b>Endung</b> nach dem Punkt zeigt den Dateityp – und welches Programm die Datei öffnet: .docx → Word, .pdf → PDF-Leser, .xlsx → Excel.'},
+  {t:'x-addr',pad:.9,hl:['x-addr'],text:true,k:'Begriff',h:'Pfad',p:'Oben in der Adresszeile steht der Pfad: die genaue Adresse des Ordners. Klickst du hinein, siehst du ihn als Text. Mit Dateiname dahinter ist es der Pfad der Datei:',pth:true},
+  {t:null,k:'Los geht’s',h:'Jetzt bist du dran',p:'Im nächsten Schritt sortierst du Dateien selbst in einen Verzeichnisbaum.',end:true}
+];
+const RC={i:0,zoomed:false,path:[]};
+function rcRect(id){ let el=$(id), x=0,y=0; const w=el.offsetWidth,h=el.offsetHeight; while(el && el.id!=='world'){ x+=el.offsetLeft; y+=el.offsetTop; el=el.offsetParent; } return {x,y,w,h}; }
+// Kamera: Sicht = [Mittelpunkt x, Mittelpunkt y, sichtbare Breite] in Weltkoordinaten
+function rcVP(){ const st=$('stage'), card=st.querySelector('.card'); return {VW:st.clientWidth, VH:st.clientHeight-card.offsetHeight-28}; }
+function rcViewFor(r,pad){ const {VW,VH}=rcVP(); return [r.x+r.w/2, r.y+r.h/2, Math.max(r.w, r.h*VW/VH)/pad]; }
+function rcApply(v){ const {VW,VH}=rcVP(), k=VW/v[2]; RC.view=v;
+  $('world').style.transform=`translate(${VW/2-v[0]*k}px,${VH/2-v[1]*k+8}px) scale(${k})`; }
+const rcAllView=()=>rcViewFor({x:0,y:0,w:1200,h:720},.94);
+// glatter Kameraflug (van Wijk & Nuij): bei weit entfernten Zielen erst heraus, dann hinein – in einer Bewegung
+function zoomPath(p0,p1,rho=1.7){
+  const [ux0,uy0,w0]=p0,[ux1,uy1,w1]=p1, dx=ux1-ux0, dy=uy1-uy0, d2=dx*dx+dy*dy, r2=rho*rho, r4=r2*r2;
+  if(d2<1e-9){ const S=Math.log(w1/w0)/rho; return {S:Math.abs(S), f:t=>[ux0+t*dx,uy0+t*dy,w0*Math.exp(rho*t*S)]}; }
+  const d1=Math.sqrt(d2), b0=(w1*w1-w0*w0+r4*d2)/(2*w0*r2*d1), b1=(w1*w1-w0*w0-r4*d2)/(2*w1*r2*d1);
+  const q0=Math.log(Math.sqrt(b0*b0+1)-b0), q1=Math.log(Math.sqrt(b1*b1+1)-b1), S=(q1-q0)/rho;
+  return {S, f:t=>{ const s=t*S, c=Math.cosh(q0), u=w0/(r2*d1)*(c*Math.tanh(rho*s+q0)-Math.sinh(q0)); return [ux0+u*dx,uy0+u*dy,w0*c/Math.cosh(rho*s+q0)]; }};
+}
+let rcRaf=null;
+function rcFly(to,done){
+  cancelAnimationFrame(rcRaf);
+  const from=RC.view||to, P=zoomPath(from,to), dur=Math.min(2600,Math.max(900,P.S*650)), t0=performance.now();
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const step=now=>{ const t=Math.min(1,(now-t0)/dur); rcApply(t<1?P.f(ease(t)):to); if(t<1) rcRaf=requestAnimationFrame(step); else if(done) done(); };
+  rcRaf=requestAnimationFrame(step);
+}
+let rcTimers=[];
+function rcShow(){
+  const st=RC_STEPS[RC.i]; rcTimers.forEach(clearTimeout); rcTimers=[];
+  document.querySelectorAll('#world .hlx,#world .hlt').forEach(e=>e.classList.remove('hlx','hlt'));
+  $('x-addr').classList.remove('text');
+  let pth='';
+  if(st.pth) pth='<div class="pth"><span class="on" style="color:var(--blue)">C:\\Schüler\\Schule\\Mathe</span><span style="color:var(--green)">\\Mathe_Hausaufgaben.docx</span></div>';
+  $('rcTxt').innerHTML=`<div class="k">${st.k}</div><h2>${st.h}</h2><p>${st.p}</p>${pth}`;
+  $('rcDots').innerHTML=RC_STEPS.map((_,i)=>`<i class="${i===RC.i?'on':''}"></i>`).join('');
+  $('rcPrev').disabled=RC.i===0;
+  $('rcNext').textContent=st.end?'Los geht’s: Einsortieren →':'Weiter →';
+  const target = st.t ? rcViewFor(rcRect(st.t),st.pad) : rcAllView();
+  rcFly(target,()=>{
+    (st.hl||[]).forEach(id=>$(id).classList.add('hlx')); (st.tx||[]).forEach(id=>$(id).classList.add('hlt'));
+    if(st.text) rcTimers.push(setTimeout(()=>$('x-addr').classList.add('text'),900));
+    if(st.pth) rcTimers.push(setTimeout(()=>{ const sp=document.querySelectorAll('#rcTxt .pth span')[1]; if(sp) sp.classList.add('on'); },1700));
+  });
+}
+$('rcPrev').onclick=()=>{ if(RC.i>0){ RC.i--; rcShow(); } };
+$('rcNext').onclick=()=>{ if(RC_STEPS[RC.i].end) setMode('sort'); else { RC.i++; rcShow(); } };
+document.addEventListener('keydown',e=>{ if(S.mode!=='recap'||e.target.tagName==='INPUT') return;
+  if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); $('rcNext').click(); } if(e.key==='ArrowLeft') $('rcPrev').click(); });
+window.addEventListener('resize',()=>{ if(S.mode==='recap'){ const st=RC_STEPS[RC.i]; cancelAnimationFrame(rcRaf); rcApply(st.t?rcViewFor(rcRect(st.t),st.pad):rcAllView()); } });
+buildWorld();
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $('pathCheck').onclick=checkWrite;
 $('pathIn').onkeydown=e=>{ if(e.key==='Enter') checkWrite(); };
-setMode('sort');
+setMode('recap');
 </script>
 </body>
 </html>
